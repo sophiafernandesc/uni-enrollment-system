@@ -24,7 +24,7 @@
 ## 🚧 Status do Projeto
 
 ![Status](https://img.shields.io/badge/Status-Em_desenvolvimento-F17E75?style=for-the-badge)
-![Entrega](https://img.shields.io/badge/Entrega_2-Projeto_Estrutural-36A6A0?style=for-the-badge)
+![Entrega](https://img.shields.io/badge/Entrega_3-Autenticação-36A6A0?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-25-152A40?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.x-152A40?style=for-the-badge&logo=springboot&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-3.9-152A40?style=for-the-badge&logo=apachemaven&logoColor=white)
@@ -36,7 +36,7 @@
 | :--- | :--- | :---: |
 | 1. Modelo de Análise | Diagrama de casos de uso + histórias de usuário | ✅ v1 |
 | 2. Projeto Estrutural | Diagrama de classes + projeto Spring Boot com classes, atributos e stubs | ✅ v1 |
-| 3. Autenticação | Login de alunos, professores e secretaria com validação de senha | ⏳ |
+| 3. Autenticação | Login de alunos, professores e secretaria com validação de senha | ✅ v2 |
 | 4. Protótipo | Funcionalidades principais em React + Vite com persistência no MongoDB Atlas | ⏳ |
 | 5. Correção dos diagramas | Ajustes conforme feedback em aula | ⏳ |
 
@@ -57,7 +57,9 @@
 - [Arquitetura](#-arquitetura)
   - [Diagrama de Classes](#diagrama-de-classes)
   - [Diagrama de Arquitetura](#diagrama-de-arquitetura)
+  - [Autenticação](#autenticação)
   - [API REST](#api-rest)
+  - [Histórico dos modelos](#histórico-dos-modelos)
 - [Instalação e Execução](#-instalação-e-execução)
 - [Estrutura de Pastas](#-estrutura-de-pastas)
 - [Testes](#-testes)
@@ -371,7 +373,9 @@ Aplicação **cliente-servidor**: um front-end React (SPA) consome uma API REST 
 | Model | `model` | Entidades do domínio e regras que dependem só delas (limites 4 + 2, mínimo 3, máximo 60). |
 | Repository | `repository` | Acesso ao MongoDB com Spring Data. |
 | Billing | `billing` | Porta para o sistema de cobranças externo (`BillingNotifier`). |
-| Security | `security` | Acesso por papel (`STUDENT`, `PROFESSOR`, `SECRETARY`) e hash de senha com BCrypt. |
+| Security | `security` | Login com JWT, acesso por papel (`STUDENT`, `PROFESSOR`, `SECRETARY`), hash de senha com BCrypt e CORS. |
+| Exception | `exception` | Exceções de regra de negócio e respostas de erro padronizadas (RFC 9457). |
+| Config | `config` | Dados de exemplo para um banco vazio. |
 | DTO | `dto` | Objetos de entrada e saída da API. |
 
 **Decisões:**
@@ -381,23 +385,33 @@ Aplicação **cliente-servidor**: um front-end React (SPA) consome uma API REST 
 - **Cobrança desacoplada.** O serviço de matrícula depende da interface `BillingNotifier`. A implementação atual (`RecordingBillingNotifier`) grava e registra as notificações; trocar pelo sistema real não muda o restante do código.
 - **Usuários em uma coleção.** Alunos, professores e secretaria herdam de `User` e ficam na coleção `users`, com o papel gravado em cada documento.
 
-Nesta entrega, as entidades do domínio já aplicam suas regras (e têm testes). Os métodos dos serviços são stubs que serão implementados nas Entregas 3 e 4.
+As entidades do domínio já aplicam suas regras e o login está completo (ambos com testes). Os demais métodos dos serviços ainda são stubs e respondem `501 Not Implemented` até a Entrega 4.
 
 ### Diagrama de Classes
 
 <p align="center">
-  <img src="docs/uml/v1/diagrama-de-classes.svg" alt="Diagrama de Classes do Sistema de Matrículas" width="900px"/>
+  <img src="docs/uml/v2/diagrama-de-classes.svg" alt="Diagrama de Classes do Sistema de Matrículas" width="900px"/>
 </p>
 
-Fonte em PlantUML: [`docs/uml/v1/diagrama-de-classes.puml`](docs/uml/v1/diagrama-de-classes.puml)
+Fonte em PlantUML: [`docs/uml/v2/diagrama-de-classes.puml`](docs/uml/v2/diagrama-de-classes.puml)
 
 ### Diagrama de Arquitetura
 
 <p align="center">
-  <img src="docs/uml/v1/arquitetura.svg" alt="Diagrama de Arquitetura em camadas" width="900px"/>
+  <img src="docs/uml/v2/arquitetura.svg" alt="Diagrama de Arquitetura em camadas" width="900px"/>
 </p>
 
-Fonte em PlantUML: [`docs/uml/v1/arquitetura.puml`](docs/uml/v1/arquitetura.puml)
+Fonte em PlantUML: [`docs/uml/v2/arquitetura.puml`](docs/uml/v2/arquitetura.puml)
+
+### Autenticação
+
+1. O usuário envia usuário e senha para `POST /api/auth/login`.
+2. O `AuthService` busca o usuário e compara a senha com o hash BCrypt guardado no banco. Usuário inexistente e senha errada recebem a mesma resposta (`401 Invalid username or password.`), para não revelar quais usuários existem.
+3. O `TokenService` emite um JWT assinado (HS256) válido por 8 horas, com o id do usuário como `subject` e o papel na claim `role`.
+4. O front-end envia o token no cabeçalho `Authorization: Bearer <token>`. O Spring Security valida a assinatura e a validade e transforma o papel em `ROLE_STUDENT`, `ROLE_PROFESSOR` ou `ROLE_SECRETARY`.
+5. Cada área da API aceita apenas um papel: `/api/student/**`, `/api/professor/**` e `/api/secretary/**`. Sem token, a resposta é `401`; com o papel errado, `403`.
+
+A API não guarda sessão (stateless). Os controllers obtêm o id do usuário pelo token (`auth.getName()`), nunca por um parâmetro enviado pelo cliente.
 
 ### API REST
 
@@ -419,6 +433,13 @@ Fonte em PlantUML: [`docs/uml/v1/arquitetura.puml`](docs/uml/v1/arquitetura.puml
 | `POST` | `/api/secretary/semesters/{semesterId}/curriculum` | Secretaria | UC07 |
 | `PUT` | `/api/secretary/semesters/{semesterId}/registration-period` | Secretaria | UC12 |
 | `POST` | `/api/secretary/semesters/{semesterId}/close-registration` | Secretaria | UC13 |
+
+### Histórico dos modelos
+
+| Versão | Entrega | Diagramas | O que mudou |
+| :---: | :--- | :--- | :--- |
+| v1 | 1 e 2 | [Casos de uso](docs/uml/v1/casos-de-uso.svg) · [Classes](docs/uml/v1/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v1/arquitetura.svg) | Modelo de análise e projeto estrutural. |
+| v2 | 3 | [Classes](docs/uml/v2/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v2/arquitetura.svg) | Login com JWT: `TokenService`, `InvalidCredentialsException`, `GlobalExceptionHandler`, `DataSeeder` e beans de JWT e CORS no `SecurityConfig`. Casos de uso sem alteração. |
 
 ---
 
@@ -442,8 +463,29 @@ Fonte em PlantUML: [`docs/uml/v1/arquitetura.puml`](docs/uml/v1/arquitetura.puml
 | :--- | :--- | :--- |
 | `MONGODB_URI` | String de conexão do MongoDB Atlas. | `mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/` |
 | `MONGODB_DATABASE` | Nome do banco. | `vciu` |
+| `JWT_SECRET` | Chave de assinatura dos tokens (mínimo de 32 caracteres). Sem ela, uma chave aleatória é gerada a cada inicialização. | `uma-frase-longa-e-secreta-com-32-chars` |
+| `CORS_ALLOWED_ORIGINS` | Origens do front-end autorizadas a chamar a API. | `http://localhost:5173` |
+| `SEED_DATA` | Cria os dados de exemplo quando o banco está vazio. | `true` |
+| `SEED_PASSWORD` | Senha das contas de exemplo. | `sunshine87` |
 
-Sem essas variáveis, o back-end tenta usar um MongoDB local (`mongodb://localhost:27017/vciu`).
+Sem `MONGODB_URI`, o back-end tenta usar um MongoDB local (`mongodb://localhost:27017/vciu`).
+
+### 🌴 Dados de exemplo
+
+Na primeira execução com o banco vazio, o sistema cria o semestre **Spring 2027** (matrículas de 23/11 a 11/12/2026), 2 cursos, 8 disciplinas ofertadas e as contas abaixo. A senha de todas é `sunshine87`.
+
+| Perfil | Usuário | Nome |
+| :--- | :--- | :--- |
+| Secretaria | `registrar` | Office of the Registrar |
+| Professor | `dana.whitlock` | Dana Whitlock |
+| Professor | `rafael.ortega` | Rafael Ortega |
+| Professor | `simone.baptiste` | Simone Baptiste |
+| Professor | `chad.monroe` | Chad Monroe |
+| Aluno | `ana.ribeiro` | Ana Ribeiro |
+| Aluno | `marcus.delgado` | Marcus Delgado |
+| Aluno | `keisha.laurent` | Keisha Laurent |
+| Aluno | `tommy.nguyen` | Tommy Nguyen |
+| Aluno | `sofia.castellanos` | Sofia Castellanos |
 
 ### ⚡ Como Executar
 
@@ -456,6 +498,23 @@ export MONGODB_URI="mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/"
 ```
 🚀 *A API estará disponível em **http://localhost:8080**.*
 
+Para testar o login:
+
+```bash
+curl -X POST http://localhost:8080/api/auth/login \
+     -H 'Content-Type: application/json' \
+     -d '{"username":"ana.ribeiro","password":"sunshine87"}'
+```
+
+**Saída esperada:**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiJ9...",
+  "role": "STUDENT",
+  "name": "Ana Ribeiro"
+}
+```
+
 ---
 
 ## 📂 Estrutura de Pastas
@@ -466,10 +525,8 @@ export MONGODB_URI="mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/"
 ├── .gitignore                   # 🧹 Arquivos e pastas não versionados.
 ├── /docs
 │   ├── /uml                     # 📐 Modelos UML, uma pasta por versão (.puml + .svg).
-│   │   └── /v1
-│   │       ├── casos-de-uso        # Diagrama de casos de uso.
-│   │       ├── diagrama-de-classes # Diagrama de classes.
-│   │       └── arquitetura         # Diagrama de arquitetura em camadas.
+│   │   ├── /v1                  # Entregas 1 e 2: casos de uso, classes, arquitetura.
+│   │   └── /v2                  # Entrega 3: classes e arquitetura com autenticação.
 │   └── /design                  # 🎨 Identidade visual da VCIU.
 │       ├── /logo                # Escudo em SVG.
 │       └── /references          # Referências visuais aprovadas.
@@ -482,8 +539,9 @@ export MONGODB_URI="mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/"
 │   │   ├── /repository          # 🗄️ Repositórios Spring Data MongoDB.
 │   │   ├── /billing             # 💵 Integração com o sistema de cobranças.
 │   │   ├── /dto                 # ✉️ Objetos de entrada e saída da API.
-│   │   ├── /exception           # 💥 Exceções de regra de negócio.
-│   │   └── /security            # 🛡️ Autorização por papel e hash de senha.
+│   │   ├── /exception           # 💥 Exceções e tratamento de erros da API.
+│   │   ├── /config              # 🌴 Dados de exemplo.
+│   │   └── /security            # 🛡️ Login com JWT, autorização por papel e CORS.
 │   ├── /src/main/resources      # ⚙️ application.properties.
 │   └── /src/test/java           # 🧪 Testes.
 └── /frontend                    # ⚛️ Aplicação React + Vite (Entrega 4).
@@ -501,7 +559,10 @@ cd backend
 ```
 *Ferramentas: JUnit 5, AssertJ e Spring Boot Test.*
 
-Os testes atuais cobrem as regras que já vivem no domínio: limites de 4 + 2, disciplina repetida, cancelamento liberando a vaga, confirmação com exatamente 4 primeiras opções, mínimo de 3 e máximo de 60 alunos e o período de matrículas.
+Os testes atuais (22) cobrem:
+- **Domínio:** limites de 4 + 2, disciplina repetida, cancelamento liberando a vaga, confirmação com exatamente 4 primeiras opções, mínimo de 3 e máximo de 60 alunos e o período de matrículas.
+- **Login:** senha correta, senha errada e usuário inexistente com a mesma mensagem.
+- **Segurança (filtro real do Spring Security):** token emitido no login, `401` sem token ou com token adulterado, `403` ao acessar a área de outro perfil.
 
 ### Cenários
 
@@ -522,6 +583,9 @@ Cenários que serão cobertos pelos testes do back-end:
 | Confirmação de matrícula | Sistema de cobranças notificado uma vez |
 | Professor acessa sua disciplina | Vê a lista de alunos |
 | Professor acessa disciplina de outro professor | Acesso negado |
+| Requisição sem token ou com token adulterado | `401` ✅ |
+| Aluno acessa área de professor ou secretaria | `403` ✅ |
+| Login com senha errada ou usuário inexistente | `401` com a mesma mensagem ✅ |
 
 ---
 

@@ -1,0 +1,200 @@
+@startuml arquitetura
+' Diagrama de Arquitetura — Sistema de Matrículas VCIU (v2, Entrega 3: Autenticação)
+' Camadas do back-end edu.vciu.enrollment e seus vizinhos.
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 12
+skinparam titleFontSize 16
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #152A40
+skinparam class {
+  BackgroundColor #FFFDF8
+  BorderColor #152A40
+  HeaderBackgroundColor #F4F0E7
+}
+skinparam package {
+  BackgroundColor #FBF8F2
+  BorderColor #36A6A0
+}
+hide empty members
+
+title Vice City International University — Sistema de Matrículas\nArquitetura em camadas (v2)
+
+class "Front-end" as FE <<React + Vite>>
+class "MongoDB Atlas" as DB <<banco de dados>>
+
+package "controller (REST /api)" as CTRL {
+  class AuthController {
+    + login(request : LoginRequest) : AuthResponse
+  }
+  class StudentRegistrationController {
+    + listOfferings() : List<CourseOffering>
+    + current(auth : Authentication) : Registration
+    + register(auth : Authentication, request : RegistrationRequest) : Registration
+    + addEnrollment(auth : Authentication, request : EnrollmentRequest) : Registration
+    + cancelEnrollment(auth : Authentication, offeringId : String) : Registration
+  }
+  class ProfessorController {
+    + myOfferings(auth : Authentication) : List<CourseOffering>
+    + students(auth : Authentication, offeringId : String) : List<Student>
+  }
+  class SecretaryController {
+    + saveProgram(program : Program) : Program
+    + saveCourse(course : Course) : Course
+    + saveStudent(student : Student) : User
+    + saveProfessor(professor : Professor) : User
+    + createSemester(request : SemesterRequest) : Semester
+    + generateCurriculum(semesterId : String, offerings : List<CourseOffering>) : List<CourseOffering>
+    + definePeriod(semesterId : String, request : PeriodRequest) : Semester
+    + closeRegistration(semesterId : String) : Semester
+  }
+}
+
+package "service" {
+  class AuthService {
+    + login(request : LoginRequest) : AuthResponse
+  }
+  class RegistrationService {
+    + register(studentId : String, request : RegistrationRequest) : Registration
+    + addEnrollment(studentId : String, offeringId : String, type : EnrollmentType) : Registration
+    + cancelEnrollment(studentId : String, offeringId : String) : Registration
+    + findCurrent(studentId : String) : Registration
+  }
+  class CourseOfferingService {
+    + listBySemester(semesterId : String) : List<CourseOffering>
+    + listByProfessor(professorId : String) : List<CourseOffering>
+    + listStudents(offeringId : String, professorId : String) : List<Student>
+    + reserveSeat(offeringId : String) : boolean
+    + releaseSeat(offeringId : String) : void
+  }
+  class SemesterService {
+    + create(name : String) : Semester
+    + findCurrent() : Semester
+    + generateCurriculum(semesterId : String, offerings : List<CourseOffering>) : List<CourseOffering>
+    + definePeriod(semesterId : String, start : LocalDateTime, end : LocalDateTime) : Semester
+    + closeRegistration(semesterId : String) : Semester
+  }
+  class AcademicRecordsService {
+    + savePerson(user : User) : User
+    + deletePerson(userId : String) : void
+    + listByRole(role : Role) : List<User>
+    + saveProgram(program : Program) : Program
+    + deleteProgram(programId : String) : void
+    + saveCourse(course : Course) : Course
+    + deleteCourse(courseId : String) : void
+  }
+}
+
+package "repository (Spring Data MongoDB)" as REPO {
+  interface UserRepository
+  interface ProgramRepository
+  interface CourseRepository
+  interface SemesterRepository
+  interface CourseOfferingRepository
+  interface RegistrationRepository
+  interface BillingNotificationRepository
+}
+
+package "billing" {
+  interface BillingNotifier {
+    + notifyRegistration(notification : BillingNotification) : void
+  }
+  class RecordingBillingNotifier
+}
+
+package "dto" {
+  class LoginRequest <<record>> {
+    username : String
+    password : String
+  }
+  class AuthResponse <<record>> {
+    token : String
+    role : Role
+    name : String
+  }
+  class RegistrationRequest <<record>> {
+    primaryOfferingIds : List<String>
+    alternateOfferingIds : List<String>
+  }
+  class EnrollmentRequest <<record>> {
+    offeringId : String
+    type : EnrollmentType
+  }
+  class PeriodRequest <<record>> {
+    start : LocalDateTime
+    end : LocalDateTime
+  }
+  class SemesterRequest <<record>> {
+    name : String
+  }
+}
+
+package "security" {
+  class SecurityConfig {
+    + securityFilterChain(http : HttpSecurity) : SecurityFilterChain
+    + passwordEncoder() : PasswordEncoder
+    + jwtSecretKey(secret : String) : SecretKey
+    + jwtEncoder(key : SecretKey) : JwtEncoder
+    + jwtDecoder(key : SecretKey) : JwtDecoder
+    + jwtAuthenticationConverter() : JwtAuthenticationConverter
+    + corsConfigurationSource(origins : List<String>) : CorsConfigurationSource
+  }
+  class TokenService {
+    + {static} TOKEN_TTL : Duration = 8h
+    + issue(user : User) : String
+  }
+}
+
+package "exception" {
+  class GlobalExceptionHandler {
+    + handleBusinessRule(ex : BusinessRuleException) : ProblemDetail
+    + handleInvalidCredentials(ex : InvalidCredentialsException) : ProblemDetail
+    + handleNotImplemented(ex : UnsupportedOperationException) : ProblemDetail
+  }
+}
+
+package "config" {
+  class DataSeeder <<CommandLineRunner>> {
+    + run(args : String...) : void
+  }
+}
+
+FE --> AuthController : HTTP/JSON
+FE --> StudentRegistrationController : HTTP/JSON
+FE --> ProfessorController : HTTP/JSON
+FE --> SecretaryController : HTTP/JSON
+
+AuthController ..> AuthService
+StudentRegistrationController ..> RegistrationService
+StudentRegistrationController ..> CourseOfferingService
+StudentRegistrationController ..> SemesterService
+ProfessorController ..> CourseOfferingService
+SecretaryController ..> SemesterService
+SecretaryController ..> AcademicRecordsService
+
+RegistrationService ..> CourseOfferingService : reserva vaga
+RegistrationService ..> BillingNotifier : notifica
+RegistrationService ..> RegistrationRepository
+SemesterService ..> CourseOfferingRepository
+SemesterService ..> RegistrationRepository
+SemesterService ..> SemesterRepository
+CourseOfferingService ..> CourseOfferingRepository
+CourseOfferingService ..> UserRepository
+CourseOfferingService ..> RegistrationRepository
+AuthService ..> UserRepository
+AuthService ..> TokenService : emite JWT
+TokenService ..> SecurityConfig : usa JwtEncoder
+AcademicRecordsService ..> UserRepository
+AcademicRecordsService ..> ProgramRepository
+AcademicRecordsService ..> CourseRepository
+
+BillingNotifier <|.. RecordingBillingNotifier
+RecordingBillingNotifier ..> BillingNotificationRepository
+
+REPO ..> DB
+CTRL ..> "dto" : usa
+SecurityConfig ..> CTRL : valida JWT e papel
+GlobalExceptionHandler ..> CTRL : trata erros
+DataSeeder ..> REPO : dados de exemplo
+@enduml
