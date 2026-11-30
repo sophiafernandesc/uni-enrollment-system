@@ -24,7 +24,7 @@
 ## 🚧 Status do Projeto
 
 ![Status](https://img.shields.io/badge/Status-Em_desenvolvimento-F17E75?style=for-the-badge)
-![Entrega](https://img.shields.io/badge/Entrega_1-Modelo_de_Análise-36A6A0?style=for-the-badge)
+![Entrega](https://img.shields.io/badge/Entrega_2-Projeto_Estrutural-36A6A0?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-25-152A40?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.x-152A40?style=for-the-badge&logo=springboot&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-3.9-152A40?style=for-the-badge&logo=apachemaven&logoColor=white)
@@ -35,7 +35,7 @@
 | Entrega | Conteúdo | Status |
 | :--- | :--- | :---: |
 | 1. Modelo de Análise | Diagrama de casos de uso + histórias de usuário | ✅ v1 |
-| 2. Projeto Estrutural | Diagrama de classes + projeto Spring Boot com classes, atributos e stubs | ⏳ |
+| 2. Projeto Estrutural | Diagrama de classes + projeto Spring Boot com classes, atributos e stubs | ✅ v1 |
 | 3. Autenticação | Login de alunos, professores e secretaria com validação de senha | ⏳ |
 | 4. Protótipo | Funcionalidades principais em React + Vite com persistência no MongoDB Atlas | ⏳ |
 | 5. Correção dos diagramas | Ajustes conforme feedback em aula | ⏳ |
@@ -55,6 +55,9 @@
 - [Glossário](#-glossário)
 - [Tecnologias Utilizadas](#-tecnologias-utilizadas)
 - [Arquitetura](#-arquitetura)
+  - [Diagrama de Classes](#diagrama-de-classes)
+  - [Diagrama de Arquitetura](#diagrama-de-arquitetura)
+  - [API REST](#api-rest)
 - [Instalação e Execução](#-instalação-e-execução)
 - [Estrutura de Pastas](#-estrutura-de-pastas)
 - [Testes](#-testes)
@@ -321,8 +324,10 @@ Termos do enunciado e os nomes usados no código e na interface (em inglês).
 | Enunciado | Código / Interface |
 | :--- | :--- |
 | Curso | `Program` |
-| Disciplina | `Course` |
-| Matrícula | `Enrollment` (`PRIMARY` / `ALTERNATE`) |
+| Disciplina (do catálogo) | `Course` |
+| Disciplina ofertada no semestre | `CourseOffering` |
+| Matrícula do aluno no semestre | `Registration` |
+| Inscrição em uma disciplina | `Enrollment` (`PRIMARY` / `ALTERNATE`) |
 | Período de matrículas | `RegistrationPeriod` |
 | Semestre | `Semester` |
 | Aluno / Professor / Secretaria | `Student` / `Professor` / `Secretary` |
@@ -357,24 +362,99 @@ Stack definida pelo enunciado do laboratório.
 
 ## 🏗 Arquitetura
 
-> [!NOTE]
-> A arquitetura será detalhada na Entrega 2, junto com o diagrama de classes.
+Aplicação **cliente-servidor**: um front-end React (SPA) consome uma API REST em Spring Boot organizada em camadas, com persistência no MongoDB Atlas.
 
-Visão planejada: aplicação **cliente-servidor** com front-end React (SPA) consumindo uma API REST em Spring Boot organizada em camadas (controller → service → repository), com persistência no MongoDB Atlas. As regras de negócio ficam na camada de serviço, e o sistema de cobranças é acessado por uma interface própria.
+| Camada | Pacote | Responsabilidade |
+| :--- | :--- | :--- |
+| Controller | `controller` | Endpoints REST, um por área do portal (login, aluno, professor, secretaria). |
+| Service | `service` | Casos de uso e orquestração: período, vagas, cobrança, encerramento. |
+| Model | `model` | Entidades do domínio e regras que dependem só delas (limites 4 + 2, mínimo 3, máximo 60). |
+| Repository | `repository` | Acesso ao MongoDB com Spring Data. |
+| Billing | `billing` | Porta para o sistema de cobranças externo (`BillingNotifier`). |
+| Security | `security` | Acesso por papel (`STUDENT`, `PROFESSOR`, `SECRETARY`) e hash de senha com BCrypt. |
+| DTO | `dto` | Objetos de entrada e saída da API. |
+
+**Decisões:**
+- **Disciplina × disciplina ofertada.** `Course` é a disciplina do catálogo; `CourseOffering` é a disciplina oferecida em um semestre, com professor, horário e contador de vagas. Os limites de 3 e 60 alunos valem por oferta.
+- **Matrícula como agregado.** `Registration` é a matrícula do aluno no semestre e contém as inscrições (`Enrollment`). Assim, os limites de 4 + 2 e a proibição de escolher a mesma disciplina duas vezes ficam em um só lugar, e há um único registro por aluno e semestre (índice único).
+- **Última vaga.** A reserva de vaga é um incremento atômico no MongoDB condicionado a `enrolledCount < 60`, para que duas requisições simultâneas não ultrapassem o limite.
+- **Cobrança desacoplada.** O serviço de matrícula depende da interface `BillingNotifier`. A implementação atual (`RecordingBillingNotifier`) grava e registra as notificações; trocar pelo sistema real não muda o restante do código.
+- **Usuários em uma coleção.** Alunos, professores e secretaria herdam de `User` e ficam na coleção `users`, com o papel gravado em cada documento.
+
+Nesta entrega, as entidades do domínio já aplicam suas regras (e têm testes). Os métodos dos serviços são stubs que serão implementados nas Entregas 3 e 4.
+
+### Diagrama de Classes
+
+<p align="center">
+  <img src="docs/uml/v1/diagrama-de-classes.svg" alt="Diagrama de Classes do Sistema de Matrículas" width="900px"/>
+</p>
+
+Fonte em PlantUML: [`docs/uml/v1/diagrama-de-classes.puml`](docs/uml/v1/diagrama-de-classes.puml)
+
+### Diagrama de Arquitetura
+
+<p align="center">
+  <img src="docs/uml/v1/arquitetura.svg" alt="Diagrama de Arquitetura em camadas" width="900px"/>
+</p>
+
+Fonte em PlantUML: [`docs/uml/v1/arquitetura.puml`](docs/uml/v1/arquitetura.puml)
+
+### API REST
+
+| Método | Rota | Perfil | Caso de uso |
+| :--- | :--- | :--- | :---: |
+| `POST` | `/api/auth/login` | Público | UC01 |
+| `GET` | `/api/student/offerings` | Aluno | UC02 |
+| `GET` | `/api/student/registration` | Aluno | UC05 |
+| `POST` | `/api/student/registration` | Aluno | UC03 |
+| `POST` | `/api/student/registration/enrollments` | Aluno | UC03 |
+| `DELETE` | `/api/student/registration/enrollments/{offeringId}` | Aluno | UC04 |
+| `GET` | `/api/professor/offerings` | Professor | UC06 |
+| `GET` | `/api/professor/offerings/{offeringId}/students` | Professor | UC06 |
+| `POST` | `/api/secretary/programs` | Secretaria | UC08 |
+| `POST` | `/api/secretary/courses` | Secretaria | UC09 |
+| `POST` | `/api/secretary/students` | Secretaria | UC11 |
+| `POST` | `/api/secretary/professors` | Secretaria | UC10 |
+| `POST` | `/api/secretary/semesters` | Secretaria | UC07 |
+| `POST` | `/api/secretary/semesters/{semesterId}/curriculum` | Secretaria | UC07 |
+| `PUT` | `/api/secretary/semesters/{semesterId}/registration-period` | Secretaria | UC12 |
+| `POST` | `/api/secretary/semesters/{semesterId}/close-registration` | Secretaria | UC13 |
 
 ---
 
 ## 🔧 Instalação e Execução
 
 > [!NOTE]
-> As instruções completas de execução serão adicionadas junto com o código (Entregas 2 a 4).
+> O front-end será adicionado na Entrega 4.
 
 ### Pré-requisitos
 
 * **Java JDK:** versão **25**
-* **Apache Maven:** 3.9 ou superior
+* **Apache Maven:** 3.9 ou superior (ou o Maven Wrapper `./mvnw` incluído no projeto)
 * **Node.js:** versão LTS (v22 ou superior) e npm
 * **MongoDB Atlas:** cluster com string de conexão (fornecida por variável de ambiente, nunca versionada)
+
+### 🔑 Variáveis de Ambiente
+
+#### Back-end (Spring Boot)
+
+| Variável | Descrição | Exemplo |
+| :--- | :--- | :--- |
+| `MONGODB_URI` | String de conexão do MongoDB Atlas. | `mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/` |
+| `MONGODB_DATABASE` | Nome do banco. | `vciu` |
+
+Sem essas variáveis, o back-end tenta usar um MongoDB local (`mongodb://localhost:27017/vciu`).
+
+### ⚡ Como Executar
+
+#### Back-end (Spring Boot)
+
+```bash
+cd backend
+export MONGODB_URI="mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/"
+./mvnw spring-boot:run
+```
+🚀 *A API estará disponível em **http://localhost:8080**.*
 
 ---
 
@@ -385,20 +465,45 @@ Visão planejada: aplicação **cliente-servidor** com front-end React (SPA) con
 ├── README.md                    # 📘 Documentação principal do projeto.
 ├── .gitignore                   # 🧹 Arquivos e pastas não versionados.
 ├── /docs
-│   ├── /uml                     # 📐 Modelos UML, uma pasta por versão.
+│   ├── /uml                     # 📐 Modelos UML, uma pasta por versão (.puml + .svg).
 │   │   └── /v1
-│   │       ├── casos-de-uso.puml  # Fonte do diagrama de casos de uso.
-│   │       └── casos-de-uso.svg   # Diagrama renderizado.
+│   │       ├── casos-de-uso        # Diagrama de casos de uso.
+│   │       ├── diagrama-de-classes # Diagrama de classes.
+│   │       └── arquitetura         # Diagrama de arquitetura em camadas.
 │   └── /design                  # 🎨 Identidade visual da VCIU.
 │       ├── /logo                # Escudo em SVG.
 │       └── /references          # Referências visuais aprovadas.
-├── /backend                     # ☕ API Spring Boot (Entrega 2).
+├── /backend                     # ☕ API Spring Boot.
+│   ├── pom.xml                  # 🛠️ Build e dependências (Maven).
+│   ├── /src/main/java/edu/vciu/enrollment
+│   │   ├── /controller          # 🎮 Endpoints REST.
+│   │   ├── /service             # ⚙️ Casos de uso e regras de negócio.
+│   │   ├── /model               # 🧬 Entidades do domínio (documentos MongoDB).
+│   │   ├── /repository          # 🗄️ Repositórios Spring Data MongoDB.
+│   │   ├── /billing             # 💵 Integração com o sistema de cobranças.
+│   │   ├── /dto                 # ✉️ Objetos de entrada e saída da API.
+│   │   ├── /exception           # 💥 Exceções de regra de negócio.
+│   │   └── /security            # 🛡️ Autorização por papel e hash de senha.
+│   ├── /src/main/resources      # ⚙️ application.properties.
+│   └── /src/test/java           # 🧪 Testes.
 └── /frontend                    # ⚛️ Aplicação React + Vite (Entrega 4).
 ```
 
 ---
 
 ## 🧪 Testes
+
+### Testes Unitários e de Integração
+
+```bash
+cd backend
+./mvnw test
+```
+*Ferramentas: JUnit 5, AssertJ e Spring Boot Test.*
+
+Os testes atuais cobrem as regras que já vivem no domínio: limites de 4 + 2, disciplina repetida, cancelamento liberando a vaga, confirmação com exatamente 4 primeiras opções, mínimo de 3 e máximo de 60 alunos e o período de matrículas.
+
+### Cenários
 
 Cenários que serão cobertos pelos testes do back-end:
 
