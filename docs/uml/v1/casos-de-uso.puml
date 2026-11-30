@@ -1,0 +1,85 @@
+@startuml casos-de-uso
+' Diagrama de Casos de Uso — Sistema de Matrículas VCIU (v1, Entrega 1: Modelo de Análise)
+!pragma layout smetana
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam titleFontSize 16
+skinparam ArrowColor #152A40
+skinparam actor {
+  BorderColor #152A40
+  BackgroundColor #F4A3B5
+}
+skinparam usecase {
+  BackgroundColor #FFFDF8
+  BorderColor #152A40
+}
+skinparam rectangle {
+  BackgroundColor #F4F0E7
+  BorderColor #36A6A0
+  FontStyle bold
+}
+
+title Vice City International University — Sistema de Matrículas\nDiagrama de Casos de Uso (v1)
+
+actor "Usuário" as U
+actor "Aluno" as A
+actor "Professor" as P
+actor "Secretaria" as S
+actor "Sistema de\nCobranças" as C <<sistema externo>>
+
+U <|-- A
+U <|-- P
+U <|-- S
+
+rectangle "Sistema de Matrículas" {
+  usecase "UC01\nFazer login" as UC01
+
+  usecase "UC02\nConsultar disciplinas\nofertadas" as UC02
+  usecase "UC03\nMatricular-se em\ndisciplinas (4 + 2)" as UC03
+  usecase "UC04\nCancelar matrícula" as UC04
+  usecase "UC05\nConsultar minhas\nmatrículas" as UC05
+
+  usecase "UC06\nConsultar alunos\nmatriculados" as UC06
+
+  usecase "UC07\nGerar currículo\ndo semestre" as UC07
+  usecase "UC08\nManter cursos" as UC08
+  usecase "UC09\nManter disciplinas" as UC09
+  usecase "UC10\nManter professores" as UC10
+  usecase "UC11\nManter alunos" as UC11
+  usecase "UC12\nDefinir período\nde matrículas" as UC12
+  usecase "UC13\nEncerrar período\nde matrículas" as UC13
+
+  usecase "Verificar período\nde matrículas" as VP
+  usecase "Verificar vagas\n(máx. 60)" as VV
+  usecase "Notificar sistema\nde cobranças" as NC
+  usecase "Ativar ou cancelar\ndisciplinas (mín. 3)" as AC
+}
+
+U -- UC01
+
+A -- UC02
+A -- UC03
+A -- UC04
+A -- UC05
+
+P -- UC06
+
+S -- UC07
+S -- UC08
+S -- UC09
+S -- UC10
+S -- UC11
+S -- UC12
+S -- UC13
+
+UC03 ..> VP : <<include>>
+UC03 ..> VV : <<include>>
+UC03 ..> NC : <<include>>
+UC04 ..> VP : <<include>>
+UC13 ..> AC : <<include>>
+
+NC -- C
+
+@enduml
