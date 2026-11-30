@@ -1,0 +1,11 @@
+# Contexto local de agentes (não vai para o GitHub)
+AGENTS.md
+CLAUDE.md
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# macOS
+.DS_Store
