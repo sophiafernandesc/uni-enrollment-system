@@ -24,7 +24,7 @@
 ## 🚧 Status do Projeto
 
 ![Status](https://img.shields.io/badge/Status-Em_desenvolvimento-F17E75?style=for-the-badge)
-![Entrega](https://img.shields.io/badge/Entrega_3-Autenticação-36A6A0?style=for-the-badge)
+![Entrega](https://img.shields.io/badge/Entrega_4-Protótipo-36A6A0?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-25-152A40?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.x-152A40?style=for-the-badge&logo=springboot&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-3.9-152A40?style=for-the-badge&logo=apachemaven&logoColor=white)
@@ -37,7 +37,7 @@
 | 1. Modelo de Análise | Diagrama de casos de uso + histórias de usuário | ✅ v1 |
 | 2. Projeto Estrutural | Diagrama de classes + projeto Spring Boot com classes, atributos e stubs | ✅ v1 |
 | 3. Autenticação | Login de alunos, professores e secretaria com validação de senha | ✅ v2 |
-| 4. Protótipo | Funcionalidades principais em React + Vite com persistência no MongoDB Atlas | ⏳ |
+| 4. Protótipo | Funcionalidades principais em React + Vite com persistência no MongoDB Atlas | ✅ v3 |
 | 5. Correção dos diagramas | Ajustes conforme feedback em aula | ⏳ |
 
 ---
@@ -62,6 +62,7 @@
   - [Histórico dos modelos](#histórico-dos-modelos)
 - [Instalação e Execução](#-instalação-e-execução)
 - [Estrutura de Pastas](#-estrutura-de-pastas)
+- [Demonstração](#-demonstração)
 - [Testes](#-testes)
 - [Documentações utilizadas](#-documentações-utilizadas)
 - [Autores](#-autores)
@@ -287,8 +288,8 @@ Critérios de aceitação:
 > **para** cobrar o aluno pelas disciplinas daquele semestre.
 
 Critérios de aceitação:
-- [ ] A notificação é enviada uma vez por confirmação de matrícula.
-- [ ] A notificação informa o aluno, o semestre e as disciplinas.
+- [ ] A notificação é enviada na confirmação da matrícula e a cada mudança nas disciplinas de 1ª opção.
+- [ ] A notificação informa o aluno, o semestre, a lista atual de disciplinas de 1ª opção e o total de créditos.
 
 ---
 
@@ -314,7 +315,9 @@ Todas as regras são validadas no back-end. A interface apenas exibe o estado e 
 | :--- | :--- |
 | **Alternativas (4 + 2)** | *Provisório, a confirmar com o professor.* As 2 alternativas funcionam como reserva: se uma disciplina de 1ª opção for cancelada (menos de 3 alunos) ou estiver lotada, a alternativa assume o lugar, na ordem escolhida. O aluno não cursa 6 disciplinas ao mesmo tempo. |
 | **Encerramento do período** | Acionado pela secretaria (UC13), que aplica a regra do mínimo de 3 alunos. |
-| **Momento da cobrança** | A notificação acontece quando o aluno confirma a matrícula, como descrito no enunciado, e não no encerramento do período. |
+| **Momento da cobrança** | A notificação acontece quando o aluno confirma a matrícula, como descrito no enunciado, e não no encerramento do período. Depois disso, cada inclusão ou cancelamento de 1ª opção envia a lista atualizada, para a cobrança não ficar desatualizada. Alternativas não são cobradas até substituírem uma disciplina cancelada. |
+| **Semestre atual** | O semestre usado pelo portal do aluno é o que tem o período de matrículas aberto; se nenhum estiver aberto, o mais recente. |
+| **Alternativas no encerramento** | O mínimo de 3 alunos é calculado com as 1ª opções. Depois, para cada 1ª opção cancelada, a próxima alternativa do aluno (na ordem escolhida) que esteja em uma disciplina ativa e com vaga assume o lugar. Alternativas não usadas são descartadas. |
 | **Sistema de cobranças** | É externo ao sistema de matrículas. Nesta versão, a integração é representada por uma interface com implementação simples que registra as notificações. |
 
 ---
@@ -343,9 +346,13 @@ Stack definida pelo enunciado do laboratório.
 
 ### 💻 Front-end
 
-* **Biblioteca:** React
+* **Biblioteca:** React 19
 * **Linguagem:** JavaScript
+* **Rotas:** React Router
+* **Estilização:** CSS próprio (visual Web 2.0 da VCIU, sem biblioteca de componentes)
+* **Estado de sessão:** Context API
 * **Build Tool:** Vite
+* **Lint:** oxlint
 
 ### 🖥️ Back-end
 
@@ -385,23 +392,23 @@ Aplicação **cliente-servidor**: um front-end React (SPA) consome uma API REST 
 - **Cobrança desacoplada.** O serviço de matrícula depende da interface `BillingNotifier`. A implementação atual (`RecordingBillingNotifier`) grava e registra as notificações; trocar pelo sistema real não muda o restante do código.
 - **Usuários em uma coleção.** Alunos, professores e secretaria herdam de `User` e ficam na coleção `users`, com o papel gravado em cada documento.
 
-As entidades do domínio já aplicam suas regras e o login está completo (ambos com testes). Os demais métodos dos serviços ainda são stubs e respondem `501 Not Implemented` até a Entrega 4.
+Todas as regras do enunciado estão implementadas e cobertas por testes. A hora atual vem de um `Clock` injetado, para os testes poderem simular "dentro" e "fora" do período de matrículas.
 
 ### Diagrama de Classes
 
 <p align="center">
-  <img src="docs/uml/v2/diagrama-de-classes.svg" alt="Diagrama de Classes do Sistema de Matrículas" width="900px"/>
+  <img src="docs/uml/v3/diagrama-de-classes.svg" alt="Diagrama de Classes do Sistema de Matrículas" width="900px"/>
 </p>
 
-Fonte em PlantUML: [`docs/uml/v2/diagrama-de-classes.puml`](docs/uml/v2/diagrama-de-classes.puml)
+Fonte em PlantUML: [`docs/uml/v3/diagrama-de-classes.puml`](docs/uml/v3/diagrama-de-classes.puml)
 
 ### Diagrama de Arquitetura
 
 <p align="center">
-  <img src="docs/uml/v2/arquitetura.svg" alt="Diagrama de Arquitetura em camadas" width="900px"/>
+  <img src="docs/uml/v3/arquitetura.svg" alt="Diagrama de Arquitetura em camadas" width="900px"/>
 </p>
 
-Fonte em PlantUML: [`docs/uml/v2/arquitetura.puml`](docs/uml/v2/arquitetura.puml)
+Fonte em PlantUML: [`docs/uml/v3/arquitetura.puml`](docs/uml/v3/arquitetura.puml)
 
 ### Autenticação
 
@@ -418,21 +425,23 @@ A API não guarda sessão (stateless). Os controllers obtêm o id do usuário pe
 | Método | Rota | Perfil | Caso de uso |
 | :--- | :--- | :--- | :---: |
 | `POST` | `/api/auth/login` | Público | UC01 |
+| `GET` | `/api/student/semester` | Aluno | UC02 |
 | `GET` | `/api/student/offerings` | Aluno | UC02 |
-| `GET` | `/api/student/registration` | Aluno | UC05 |
+| `GET` | `/api/student/registration` (204 se ainda não se matriculou) | Aluno | UC05 |
 | `POST` | `/api/student/registration` | Aluno | UC03 |
 | `POST` | `/api/student/registration/enrollments` | Aluno | UC03 |
 | `DELETE` | `/api/student/registration/enrollments/{offeringId}` | Aluno | UC04 |
 | `GET` | `/api/professor/offerings` | Professor | UC06 |
 | `GET` | `/api/professor/offerings/{offeringId}/students` | Professor | UC06 |
-| `POST` | `/api/secretary/programs` | Secretaria | UC08 |
-| `POST` | `/api/secretary/courses` | Secretaria | UC09 |
-| `POST` | `/api/secretary/students` | Secretaria | UC11 |
-| `POST` | `/api/secretary/professors` | Secretaria | UC10 |
-| `POST` | `/api/secretary/semesters` | Secretaria | UC07 |
-| `POST` | `/api/secretary/semesters/{semesterId}/curriculum` | Secretaria | UC07 |
+| `GET` `POST` | `/api/secretary/programs` · `DELETE /{programId}` | Secretaria | UC08 |
+| `GET` `POST` | `/api/secretary/courses` · `DELETE /{courseId}` | Secretaria | UC09 |
+| `GET` `POST` | `/api/secretary/people?role=STUDENT\|PROFESSOR` · `DELETE /{userId}` | Secretaria | UC10, UC11 |
+| `GET` `POST` | `/api/secretary/semesters` | Secretaria | UC07 |
+| `GET` `POST` | `/api/secretary/semesters/{semesterId}/offerings` | Secretaria | UC07 |
 | `PUT` | `/api/secretary/semesters/{semesterId}/registration-period` | Secretaria | UC12 |
 | `POST` | `/api/secretary/semesters/{semesterId}/close-registration` | Secretaria | UC13 |
+
+Erros seguem o formato RFC 9457 (`application/problem+json`), com a mensagem em `detail`: `400` dados inválidos, `401` sem login, `403` perfil errado, `404` registro inexistente e `422` regra de negócio (ex.: *"ENG 101 English Composition I is full. Choose another course or add it as an alternate."*).
 
 ### Histórico dos modelos
 
@@ -440,13 +449,11 @@ A API não guarda sessão (stateless). Os controllers obtêm o id do usuário pe
 | :---: | :--- | :--- | :--- |
 | v1 | 1 e 2 | [Casos de uso](docs/uml/v1/casos-de-uso.svg) · [Classes](docs/uml/v1/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v1/arquitetura.svg) | Modelo de análise e projeto estrutural. |
 | v2 | 3 | [Classes](docs/uml/v2/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v2/arquitetura.svg) | Login com JWT: `TokenService`, `InvalidCredentialsException`, `GlobalExceptionHandler`, `DataSeeder` e beans de JWT e CORS no `SecurityConfig`. Casos de uso sem alteração. |
+| v3 | 4 | [Classes](docs/uml/v3/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v3/arquitetura.svg) | Serviços implementados. Novos: `NotFoundException`, `CourseOffering.takeSeat()`, `Registration.activeOfferingIds()`, `ClockConfig`, DTOs de cadastro (`CourseRequest`, `ProgramRequest`, `PersonRequest`, `OfferingRequest`) e `OfferingView`. Rotas de listagem da secretaria. Front-end React no diagrama de arquitetura. Casos de uso sem alteração. |
 
 ---
 
 ## 🔧 Instalação e Execução
-
-> [!NOTE]
-> O front-end será adicionado na Entrega 4.
 
 ### Pré-requisitos
 
@@ -469,6 +476,12 @@ A API não guarda sessão (stateless). Os controllers obtêm o id do usuário pe
 | `SEED_PASSWORD` | Senha das contas de exemplo. | `sunshine87` |
 
 Sem `MONGODB_URI`, o back-end tenta usar um MongoDB local (`mongodb://localhost:27017/vciu`).
+
+#### Front-end (React, Vite)
+
+| Variável | Descrição | Exemplo |
+| :--- | :--- | :--- |
+| `VITE_API_URL` | URL da API. Opcional em desenvolvimento: o Vite encaminha `/api` para `http://localhost:8080`. | `https://api.vciu.example/api` |
 
 ### 🌴 Dados de exemplo
 
@@ -515,6 +528,19 @@ curl -X POST http://localhost:8080/api/auth/login \
 }
 ```
 
+#### Front-end (React, Vite)
+
+Em outro terminal, com o back-end rodando:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+🎨 *O portal estará disponível em **http://localhost:5173**. Entre com uma das contas de exemplo.*
+
+Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`).
+
 ---
 
 ## 📂 Estrutura de Pastas
@@ -526,7 +552,9 @@ curl -X POST http://localhost:8080/api/auth/login \
 ├── /docs
 │   ├── /uml                     # 📐 Modelos UML, uma pasta por versão (.puml + .svg).
 │   │   ├── /v1                  # Entregas 1 e 2: casos de uso, classes, arquitetura.
-│   │   └── /v2                  # Entrega 3: classes e arquitetura com autenticação.
+│   │   ├── /v2                  # Entrega 3: classes e arquitetura com autenticação.
+│   │   └── /v3                  # Entrega 4: classes e arquitetura do protótipo.
+│   ├── /screenshots             # 🎥 Capturas de tela do portal.
 │   └── /design                  # 🎨 Identidade visual da VCIU.
 │       ├── /logo                # Escudo em SVG.
 │       └── /references          # Referências visuais aprovadas.
@@ -540,12 +568,40 @@ curl -X POST http://localhost:8080/api/auth/login \
 │   │   ├── /billing             # 💵 Integração com o sistema de cobranças.
 │   │   ├── /dto                 # ✉️ Objetos de entrada e saída da API.
 │   │   ├── /exception           # 💥 Exceções e tratamento de erros da API.
-│   │   ├── /config              # 🌴 Dados de exemplo.
+│   │   ├── /config              # 🌴 Dados de exemplo e relógio.
 │   │   └── /security            # 🛡️ Login com JWT, autorização por papel e CORS.
 │   ├── /src/main/resources      # ⚙️ application.properties.
 │   └── /src/test/java           # 🧪 Testes.
-└── /frontend                    # ⚛️ Aplicação React + Vite (Entrega 4).
+└── /frontend                    # ⚛️ Aplicação React + Vite.
+    ├── index.html               # 📄 Página base (fontes e favicon).
+    ├── vite.config.js           # ⚙️ Proxy de /api para o back-end.
+    ├── /public                  # 🖼️ Favicon (escudo).
+    └── /src
+        ├── /api                 # 🔌 Cliente HTTP com o token.
+        ├── /auth                # 🔐 Sessão, login e rotas por perfil.
+        ├── /components          # 🧱 Layouts, brasão, medidor de vagas, mensagens.
+        ├── /pages               # 📄 Home, login, 404 e telas de aluno, professor e secretaria.
+        ├── /styles              # 🎨 Visual Web 2.0 da VCIU.
+        ├── /assets              # 🖼️ Foto do campus e Deco, o mascote.
+        └── /utils               # 🛠️ Datas, dinheiro e estados das disciplinas.
 ```
+
+---
+
+## 🎥 Demonstração
+
+O portal se chama **PalmNet**: a VCIU o lançou em 2005 e fez o último redesign em 2012. O visual é de 2012, mas o funcionamento é atual.
+
+| Tela | Captura |
+| :---: | :---: |
+| **Home pública** | **Login** |
+| <img src="docs/screenshots/home.jpg" alt="Home da VCIU" width="420px"> | <img src="docs/screenshots/login.jpg" alt="Tela de login" width="420px"> |
+| **Aluno: matrícula 4 + 2** | **Aluno no celular** |
+| <img src="docs/screenshots/student.jpg" alt="Matrícula do aluno" width="420px"> | <img src="docs/screenshots/student-mobile.jpg" alt="Matrícula no celular" width="200px"> |
+| **Secretaria: semestre, currículo e encerramento** | **Secretaria: cadastros** |
+| <img src="docs/screenshots/secretary.jpg" alt="Tela de semestres da secretaria" width="420px"> | <img src="docs/screenshots/records.jpg" alt="Cadastros da secretaria" width="420px"> |
+| **Professor: disciplinas e lista de alunos** | |
+| <img src="docs/screenshots/professor.jpg" alt="Tela do professor" width="420px"> | |
 
 ---
 
@@ -559,30 +615,36 @@ cd backend
 ```
 *Ferramentas: JUnit 5, AssertJ e Spring Boot Test.*
 
-Os testes atuais (22) cobrem:
+Os testes automatizados (33) cobrem:
 - **Domínio:** limites de 4 + 2, disciplina repetida, cancelamento liberando a vaga, confirmação com exatamente 4 primeiras opções, mínimo de 3 e máximo de 60 alunos e o período de matrículas.
+- **Matrícula (`RegistrationService`):** reserva das 4 vagas e uma notificação à cobrança; disciplina lotada devolvendo as vagas já reservadas; matrícula e cancelamento fora do período; segunda matrícula no mesmo semestre; cancelamento liberando vaga e atualizando a cobrança.
+- **Encerramento (`SemesterService`):** mínimo de 3 alunos, alternativa assumindo a vaga de uma 1ª opção cancelada, alternativa descartada quando não é necessária, encerramento duplicado.
 - **Login:** senha correta, senha errada e usuário inexistente com a mesma mensagem.
 - **Segurança (filtro real do Spring Security):** token emitido no login, `401` sem token ou com token adulterado, `403` ao acessar a área de outro perfil.
 
+### Teste ponta a ponta
+
+Além dos testes automatizados, o sistema foi exercitado com a API e o front-end rodando sobre um MongoDB real: matrícula de 5 alunos, cancelamento e nova inclusão, professor consultando a turma, encerramento do período (com uma aluna promovida da alternativa para a 1ª opção) e **duas matrículas simultâneas disputando a 60ª vaga**: só uma foi aceita, e as vagas já reservadas pela outra foram devolvidas.
+
 ### Cenários
 
-Cenários que serão cobertos pelos testes do back-end:
+Todos os cenários abaixo foram verificados:
 
 | Cenário | Resultado esperado |
 | :--- | :--- |
-| Disciplina com 2 alunos no encerramento | Cancelada |
-| Disciplina com exatamente 3 alunos no encerramento | Ativa |
-| Disciplina com 60 alunos | Nova matrícula recusada |
-| Duas matrículas simultâneas na última vaga | Apenas uma é aceita |
-| Matrícula fora do período | Bloqueada |
-| Cancelamento fora do período | Bloqueado |
-| 5ª disciplina de 1ª opção ou 3ª alternativa | Recusada |
-| Mesma disciplina escolhida duas vezes | Recusada |
-| Cancelamento dentro do período | Vaga liberada |
-| 1ª opção cancelada no encerramento | Alternativa assume, na ordem escolhida |
-| Confirmação de matrícula | Sistema de cobranças notificado uma vez |
-| Professor acessa sua disciplina | Vê a lista de alunos |
-| Professor acessa disciplina de outro professor | Acesso negado |
+| Disciplina com 2 alunos no encerramento | Cancelada ✅ |
+| Disciplina com exatamente 3 alunos no encerramento | Ativa ✅ |
+| Disciplina com 60 alunos | Nova matrícula recusada ✅ |
+| Duas matrículas simultâneas na última vaga | Apenas uma é aceita ✅ |
+| Matrícula fora do período | Bloqueada ✅ |
+| Cancelamento fora do período | Bloqueado ✅ |
+| 5ª disciplina de 1ª opção ou 3ª alternativa | Recusada ✅ |
+| Mesma disciplina escolhida duas vezes | Recusada ✅ |
+| Cancelamento dentro do período | Vaga liberada ✅ |
+| 1ª opção cancelada no encerramento | Alternativa assume, na ordem escolhida ✅ |
+| Confirmação de matrícula | Sistema de cobranças notificado uma vez ✅ |
+| Professor acessa sua disciplina | Vê a lista de alunos ✅ |
+| Professor acessa disciplina de outro professor | `403` ✅ |
 | Requisição sem token ou com token adulterado | `401` ✅ |
 | Aluno acessa área de professor ou secretaria | `403` ✅ |
 | Login com senha errada ou usuário inexistente | `401` com a mesma mensagem ✅ |
