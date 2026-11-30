@@ -1,5 +1,6 @@
 package edu.vciu.enrollment.model;
 
+import edu.vciu.enrollment.exception.BusinessRuleException;
 import java.time.LocalDateTime;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -30,7 +31,7 @@ public class Semester {
 
     public void closeRegistration() {
         if (registrationPeriod == null) {
-            throw new IllegalStateException("This semester has no registration period.");
+            throw new BusinessRuleException("This semester has no registration period.");
         }
         registrationPeriod.close();
     }

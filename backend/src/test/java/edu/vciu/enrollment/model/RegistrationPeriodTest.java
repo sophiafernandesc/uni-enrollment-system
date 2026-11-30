@@ -3,6 +3,7 @@ package edu.vciu.enrollment.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import edu.vciu.enrollment.exception.BusinessRuleException;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 
@@ -31,6 +32,6 @@ class RegistrationPeriodTest {
     @Test
     void mustStartBeforeItEnds() {
         assertThatThrownBy(() -> new RegistrationPeriod(END, START))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(BusinessRuleException.class);
     }
 }

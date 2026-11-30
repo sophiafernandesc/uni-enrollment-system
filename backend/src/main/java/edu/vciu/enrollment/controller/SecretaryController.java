@@ -1,23 +1,32 @@
 package edu.vciu.enrollment.controller;
 
+import edu.vciu.enrollment.dto.CourseRequest;
+import edu.vciu.enrollment.dto.OfferingRequest;
+import edu.vciu.enrollment.dto.OfferingView;
 import edu.vciu.enrollment.dto.PeriodRequest;
+import edu.vciu.enrollment.dto.PersonRequest;
+import edu.vciu.enrollment.dto.ProgramRequest;
 import edu.vciu.enrollment.dto.SemesterRequest;
 import edu.vciu.enrollment.model.Course;
-import edu.vciu.enrollment.model.CourseOffering;
-import edu.vciu.enrollment.model.Professor;
 import edu.vciu.enrollment.model.Program;
+import edu.vciu.enrollment.model.Role;
 import edu.vciu.enrollment.model.Semester;
-import edu.vciu.enrollment.model.Student;
 import edu.vciu.enrollment.model.User;
 import edu.vciu.enrollment.service.AcademicRecordsService;
+import edu.vciu.enrollment.service.CourseOfferingService;
 import edu.vciu.enrollment.service.SemesterService;
 import jakarta.validation.Valid;
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -26,41 +35,88 @@ public class SecretaryController {
 
     private final AcademicRecordsService academicRecordsService;
     private final SemesterService semesterService;
+    private final CourseOfferingService courseOfferingService;
 
-    public SecretaryController(AcademicRecordsService academicRecordsService, SemesterService semesterService) {
+    public SecretaryController(AcademicRecordsService academicRecordsService,
+                               SemesterService semesterService,
+                               CourseOfferingService courseOfferingService) {
         this.academicRecordsService = academicRecordsService;
         this.semesterService = semesterService;
+        this.courseOfferingService = courseOfferingService;
+    }
+
+    @GetMapping("/programs")
+    public List<Program> listPrograms() {
+        return academicRecordsService.listPrograms();
     }
 
     @PostMapping("/programs")
-    public Program saveProgram(@RequestBody Program program) {
-        return academicRecordsService.saveProgram(program);
+    @ResponseStatus(HttpStatus.CREATED)
+    public Program createProgram(@Valid @RequestBody ProgramRequest request) {
+        return academicRecordsService.createProgram(request);
+    }
+
+    @DeleteMapping("/programs/{programId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteProgram(@PathVariable String programId) {
+        academicRecordsService.deleteProgram(programId);
+    }
+
+    @GetMapping("/courses")
+    public List<Course> listCourses() {
+        return academicRecordsService.listCourses();
     }
 
     @PostMapping("/courses")
-    public Course saveCourse(@RequestBody Course course) {
-        return academicRecordsService.saveCourse(course);
+    @ResponseStatus(HttpStatus.CREATED)
+    public Course createCourse(@Valid @RequestBody CourseRequest request) {
+        return academicRecordsService.createCourse(request);
     }
 
-    @PostMapping("/students")
-    public User saveStudent(@RequestBody Student student) {
-        return academicRecordsService.savePerson(student);
+    @DeleteMapping("/courses/{courseId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCourse(@PathVariable String courseId) {
+        academicRecordsService.deleteCourse(courseId);
     }
 
-    @PostMapping("/professors")
-    public User saveProfessor(@RequestBody Professor professor) {
-        return academicRecordsService.savePerson(professor);
+    @GetMapping("/people")
+    public List<User> listPeople(@RequestParam Role role) {
+        return academicRecordsService.listByRole(role);
+    }
+
+    @PostMapping("/people")
+    @ResponseStatus(HttpStatus.CREATED)
+    public User createPerson(@Valid @RequestBody PersonRequest request) {
+        return academicRecordsService.createPerson(request);
+    }
+
+    @DeleteMapping("/people/{userId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePerson(@PathVariable String userId) {
+        academicRecordsService.deletePerson(userId);
+    }
+
+    @GetMapping("/semesters")
+    public List<Semester> listSemesters() {
+        return semesterService.listAll();
     }
 
     @PostMapping("/semesters")
+    @ResponseStatus(HttpStatus.CREATED)
     public Semester createSemester(@Valid @RequestBody SemesterRequest request) {
         return semesterService.create(request.name());
     }
 
-    @PostMapping("/semesters/{semesterId}/curriculum")
-    public List<CourseOffering> generateCurriculum(@PathVariable String semesterId,
-                                                   @RequestBody List<CourseOffering> offerings) {
-        return semesterService.generateCurriculum(semesterId, offerings);
+    @GetMapping("/semesters/{semesterId}/offerings")
+    public List<OfferingView> listOfferings(@PathVariable String semesterId) {
+        return courseOfferingService.toViews(courseOfferingService.listBySemester(semesterId));
+    }
+
+    @PostMapping("/semesters/{semesterId}/offerings")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<OfferingView> generateCurriculum(@PathVariable String semesterId,
+                                                 @Valid @RequestBody List<@Valid OfferingRequest> offerings) {
+        return courseOfferingService.toViews(semesterService.generateCurriculum(semesterId, offerings));
     }
 
     @PutMapping("/semesters/{semesterId}/registration-period")

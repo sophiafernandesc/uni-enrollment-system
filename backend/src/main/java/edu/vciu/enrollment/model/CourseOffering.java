@@ -1,5 +1,6 @@
 package edu.vciu.enrollment.model;
 
+import edu.vciu.enrollment.exception.BusinessRuleException;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -35,6 +36,14 @@ public class CourseOffering {
 
     public boolean isFull() {
         return enrolledCount >= MAX_STUDENTS;
+    }
+
+    /** Gives a seat to a promoted alternate when registration closes. */
+    public void takeSeat() {
+        if (isFull()) {
+            throw new BusinessRuleException("This course is full.");
+        }
+        enrolledCount++;
     }
 
     /** Applies the minimum-enrollment rule when the registration period ends. */

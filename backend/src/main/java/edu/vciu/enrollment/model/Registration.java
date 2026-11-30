@@ -67,6 +67,13 @@ public class Registration {
         return enrollments.stream().anyMatch(e -> e.isActive() && e.getOfferingId().equals(offeringId));
     }
 
+    public List<String> activeOfferingIds(EnrollmentType type) {
+        return enrollments.stream()
+                .filter(e -> e.isActive() && e.getType() == type)
+                .map(Enrollment::getOfferingId)
+                .toList();
+    }
+
     public void confirm(LocalDateTime now) {
         if (countActive(EnrollmentType.PRIMARY) != MAX_PRIMARY) {
             throw new BusinessRuleException("Choose exactly 4 first-choice courses to confirm your registration.");

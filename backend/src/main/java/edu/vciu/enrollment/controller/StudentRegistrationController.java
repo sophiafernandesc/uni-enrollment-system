@@ -1,15 +1,17 @@
 package edu.vciu.enrollment.controller;
 
 import edu.vciu.enrollment.dto.EnrollmentRequest;
+import edu.vciu.enrollment.dto.OfferingView;
 import edu.vciu.enrollment.dto.RegistrationRequest;
-import edu.vciu.enrollment.model.CourseOffering;
 import edu.vciu.enrollment.model.Registration;
+import edu.vciu.enrollment.model.Semester;
 import edu.vciu.enrollment.service.CourseOfferingService;
 import edu.vciu.enrollment.service.RegistrationService;
 import edu.vciu.enrollment.service.SemesterService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,14 +39,22 @@ public class StudentRegistrationController {
         this.semesterService = semesterService;
     }
 
-    @GetMapping("/offerings")
-    public List<CourseOffering> listOfferings() {
-        return courseOfferingService.listBySemester(semesterService.findCurrent().getId());
+    @GetMapping("/semester")
+    public Semester semester() {
+        return semesterService.findCurrent();
     }
 
+    @GetMapping("/offerings")
+    public List<OfferingView> listOfferings() {
+        return courseOfferingService.toViews(courseOfferingService.listBySemester(semesterService.findCurrent().getId()));
+    }
+
+    /** 204 when the student has not registered for the current semester yet. */
     @GetMapping("/registration")
-    public Registration current(Authentication auth) {
-        return registrationService.findCurrent(auth.getName());
+    public ResponseEntity<Registration> current(Authentication auth) {
+        return registrationService.findCurrent(auth.getName())
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @PostMapping("/registration")

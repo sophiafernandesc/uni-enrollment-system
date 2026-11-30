@@ -1,6 +1,6 @@
 package edu.vciu.enrollment.controller;
 
-import edu.vciu.enrollment.model.CourseOffering;
+import edu.vciu.enrollment.dto.OfferingView;
 import edu.vciu.enrollment.model.Student;
 import edu.vciu.enrollment.service.CourseOfferingService;
 import java.util.List;
@@ -21,8 +21,8 @@ public class ProfessorController {
     }
 
     @GetMapping("/offerings")
-    public List<CourseOffering> myOfferings(Authentication auth) {
-        return courseOfferingService.listByProfessor(auth.getName());
+    public List<OfferingView> myOfferings(Authentication auth) {
+        return courseOfferingService.toViews(courseOfferingService.listByProfessor(auth.getName()));
     }
 
     @GetMapping("/offerings/{offeringId}/students")

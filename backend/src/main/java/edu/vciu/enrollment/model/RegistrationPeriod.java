@@ -1,5 +1,6 @@
 package edu.vciu.enrollment.model;
 
+import edu.vciu.enrollment.exception.BusinessRuleException;
 import java.time.LocalDateTime;
 
 /** Window in which students may enroll in and cancel courses. Embedded in {@link Semester}. */
@@ -14,7 +15,7 @@ public class RegistrationPeriod {
 
     public RegistrationPeriod(LocalDateTime start, LocalDateTime end) {
         if (start == null || end == null || !start.isBefore(end)) {
-            throw new IllegalArgumentException("The registration period must start before it ends.");
+            throw new BusinessRuleException("The registration period must start before it ends.");
         }
         this.start = start;
         this.end = end;
