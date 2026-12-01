@@ -128,6 +128,7 @@ table.grid th { text-align: left; font-size: .66rem; letter-spacing: .08em; text
 table.grid td { padding: 8px 10px; border-bottom: 1px solid #eef1f4; vertical-align: middle; }
 table.grid tr:nth-child(even) td { background: #f8fafb; }
 table.grid tr.selected td { background: #fff8f0; }
+table.grid td.row-action { width: 1%; text-align: right; white-space: nowrap; }
 .code { font: 600 .74rem/1 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--muted); }
 
 /* ---------- Public site ---------- */

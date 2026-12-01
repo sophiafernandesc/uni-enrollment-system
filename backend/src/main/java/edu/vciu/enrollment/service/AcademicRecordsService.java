@@ -2,6 +2,7 @@ package edu.vciu.enrollment.service;
 
 import edu.vciu.enrollment.dto.CourseRequest;
 import edu.vciu.enrollment.dto.PersonRequest;
+import edu.vciu.enrollment.dto.PersonUpdateRequest;
 import edu.vciu.enrollment.dto.ProgramRequest;
 import edu.vciu.enrollment.exception.BusinessRuleException;
 import edu.vciu.enrollment.exception.NotFoundException;
@@ -48,28 +49,44 @@ public class AcademicRecordsService {
 
     /** UC10, UC11 — Manter professores e alunos. Every new person gets a login. */
     public User createPerson(PersonRequest request) {
-        String username = request.username().trim().toLowerCase();
-        if (userRepository.findByUsername(username).isPresent()) {
-            throw new BusinessRuleException("The username " + username + " is already taken.");
-        }
+        String username = freeUsername(request.username(), null);
         String hash = passwordEncoder.encode(request.password());
         User user = switch (request.role()) {
             case STUDENT -> {
-                if (isBlank(request.registrationNumber()) || isBlank(request.programId())) {
-                    throw new BusinessRuleException("Students need a registration number and a program.");
-                }
-                programRepository.findById(request.programId())
-                        .orElseThrow(() -> new BusinessRuleException("Choose a program for the student."));
+                requireStudentDetails(request.registrationNumber(), request.programId());
                 yield new Student(request.name().trim(), username, hash, request.registrationNumber().trim(), request.programId());
             }
             case PROFESSOR -> {
-                if (isBlank(request.department())) {
-                    throw new BusinessRuleException("Professors need a department.");
-                }
+                requireDepartment(request.department());
                 yield new Professor(request.name().trim(), username, hash, request.department().trim());
             }
             case SECRETARY -> throw new BusinessRuleException("New secretary accounts are created by the IT office.");
         };
+        return userRepository.save(user);
+    }
+
+    /** UC10, UC11 — Changes a student's or professor's details. A blank password keeps the current one. */
+    public User updatePerson(String userId, PersonUpdateRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("Person not found."));
+        String username = freeUsername(request.username(), userId);
+        switch (user) {
+            case Student student -> {
+                requireStudentDetails(request.registrationNumber(), request.programId());
+                student.setRegistrationNumber(request.registrationNumber().trim());
+                student.setProgramId(request.programId());
+            }
+            case Professor professor -> {
+                requireDepartment(request.department());
+                professor.setDepartment(request.department().trim());
+            }
+            default -> throw new BusinessRuleException("Secretary accounts are managed by the IT office.");
+        }
+        user.setName(request.name().trim());
+        user.setUsername(username);
+        if (!isBlank(request.password())) {
+            user.setPasswordHash(passwordEncoder.encode(request.password()));
+        }
         return userRepository.save(user);
     }
 
@@ -103,11 +120,18 @@ public class AcademicRecordsService {
     /** UC08 — Manter cursos. */
     public Program createProgram(ProgramRequest request) {
         Program program = new Program(request.name().trim(), request.credits());
-        for (String courseId : request.courseIds()) {
-            courseRepository.findById(courseId)
-                    .orElseThrow(() -> new BusinessRuleException("One of the selected courses does not exist."));
-            program.addCourse(courseId);
-        }
+        addCourses(program, request.courseIds());
+        return programRepository.save(program);
+    }
+
+    /** UC08 — Changes a program's name, credits and list of courses. */
+    public Program updateProgram(String programId, ProgramRequest request) {
+        Program program = programRepository.findById(programId)
+                .orElseThrow(() -> new NotFoundException("Program not found."));
+        program.setName(request.name().trim());
+        program.setCredits(request.credits());
+        program.getCourseIds().forEach(program::removeCourse);
+        addCourses(program, request.courseIds());
         return programRepository.save(program);
     }
 
@@ -134,6 +158,20 @@ public class AcademicRecordsService {
         return courseRepository.save(new Course(code, request.name().trim(), request.credits()));
     }
 
+    /** UC09 — Changes a course's code, name and credits. Offerings and programs refer to it by id, so they follow. */
+    public Course updateCourse(String courseId, CourseRequest request) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new NotFoundException("Course not found."));
+        String code = request.code().trim().toUpperCase();
+        if (courseRepository.findByCode(code).filter(other -> !other.getId().equals(courseId)).isPresent()) {
+            throw new BusinessRuleException("A course with code " + code + " already exists.");
+        }
+        course.setCode(code);
+        course.setName(request.name().trim());
+        course.setCredits(request.credits());
+        return courseRepository.save(course);
+    }
+
     /** A course offered in a curriculum stays; otherwise it is also taken out of every program. */
     public void deleteCourse(String courseId) {
         Course course = courseRepository.findById(courseId)
@@ -149,6 +187,37 @@ public class AcademicRecordsService {
 
     public List<Course> listCourses() {
         return courseRepository.findAll().stream().sorted(Comparator.comparing(Course::getCode)).toList();
+    }
+
+    /** The username in lower case, provided nobody else (other than {@code userId}) has it. */
+    private String freeUsername(String requested, String userId) {
+        String username = requested.trim().toLowerCase();
+        if (userRepository.findByUsername(username).filter(other -> !other.getId().equals(userId)).isPresent()) {
+            throw new BusinessRuleException("The username " + username + " is already taken.");
+        }
+        return username;
+    }
+
+    private void requireStudentDetails(String registrationNumber, String programId) {
+        if (isBlank(registrationNumber) || isBlank(programId)) {
+            throw new BusinessRuleException("Students need a registration number and a program.");
+        }
+        programRepository.findById(programId)
+                .orElseThrow(() -> new BusinessRuleException("Choose a program for the student."));
+    }
+
+    private static void requireDepartment(String department) {
+        if (isBlank(department)) {
+            throw new BusinessRuleException("Professors need a department.");
+        }
+    }
+
+    private void addCourses(Program program, List<String> courseIds) {
+        for (String courseId : courseIds) {
+            courseRepository.findById(courseId)
+                    .orElseThrow(() -> new BusinessRuleException("One of the selected courses does not exist."));
+            program.addCourse(courseId);
+        }
     }
 
     private static boolean isBlank(String value) {

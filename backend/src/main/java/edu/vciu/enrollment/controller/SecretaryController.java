@@ -5,6 +5,7 @@ import edu.vciu.enrollment.dto.OfferingRequest;
 import edu.vciu.enrollment.dto.OfferingView;
 import edu.vciu.enrollment.dto.PeriodRequest;
 import edu.vciu.enrollment.dto.PersonRequest;
+import edu.vciu.enrollment.dto.PersonUpdateRequest;
 import edu.vciu.enrollment.dto.ProgramRequest;
 import edu.vciu.enrollment.dto.SemesterRequest;
 import edu.vciu.enrollment.model.Course;
@@ -56,6 +57,11 @@ public class SecretaryController {
         return academicRecordsService.createProgram(request);
     }
 
+    @PutMapping("/programs/{programId}")
+    public Program updateProgram(@PathVariable String programId, @Valid @RequestBody ProgramRequest request) {
+        return academicRecordsService.updateProgram(programId, request);
+    }
+
     @DeleteMapping("/programs/{programId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProgram(@PathVariable String programId) {
@@ -73,6 +79,11 @@ public class SecretaryController {
         return academicRecordsService.createCourse(request);
     }
 
+    @PutMapping("/courses/{courseId}")
+    public Course updateCourse(@PathVariable String courseId, @Valid @RequestBody CourseRequest request) {
+        return academicRecordsService.updateCourse(courseId, request);
+    }
+
     @DeleteMapping("/courses/{courseId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCourse(@PathVariable String courseId) {
@@ -88,6 +99,11 @@ public class SecretaryController {
     @ResponseStatus(HttpStatus.CREATED)
     public User createPerson(@Valid @RequestBody PersonRequest request) {
         return academicRecordsService.createPerson(request);
+    }
+
+    @PutMapping("/people/{userId}")
+    public User updatePerson(@PathVariable String userId, @Valid @RequestBody PersonUpdateRequest request) {
+        return academicRecordsService.updatePerson(userId, request);
     }
 
     @DeleteMapping("/people/{userId}")

@@ -9,6 +9,8 @@ const TABS = [
   { id: 'professors', label: 'Professors' },
 ]
 
+const EMPTY_COURSE = { code: '', name: '', credits: 4 }
+const EMPTY_PROGRAM = { name: '', credits: 120, courseIds: [] }
 const EMPTY_PERSON = { name: '', username: '', password: '', registrationNumber: '', programId: '', department: '' }
 
 function fetchRecords() {
@@ -29,9 +31,11 @@ export function RecordsPage() {
   const [professors, setProfessors] = useState([])
   const [message, setMessage] = useState(null)
   const [busy, setBusy] = useState(false)
-  const [course, setCourse] = useState({ code: '', name: '', credits: 4 })
-  const [program, setProgram] = useState({ name: '', credits: 120, courseIds: [] })
+  const [course, setCourse] = useState(EMPTY_COURSE)
+  const [program, setProgram] = useState(EMPTY_PROGRAM)
   const [person, setPerson] = useState(EMPTY_PERSON)
+  /** Id of the record loaded into the form, or null when the form adds a new one. */
+  const [editingId, setEditingId] = useState(null)
 
   function apply([c, p, s, f]) {
     setCourses(c)
@@ -56,6 +60,7 @@ export function RecordsPage() {
       await action()
       await reload()
       reset()
+      setEditingId(null)
       setMessage({ kind: 'info', text: success })
     } catch (error) {
       setMessage({ kind: 'error', text: error.message })
@@ -68,6 +73,72 @@ export function RecordsPage() {
   const programName = (id) => programs.find((p) => p.id === id)?.name ?? '—'
   const role = tab === 'students' ? 'STUDENT' : 'PROFESSOR'
 
+  function clearForms() {
+    setEditingId(null)
+    setCourse(EMPTY_COURSE)
+    setProgram(EMPTY_PROGRAM)
+    setPerson(EMPTY_PERSON)
+  }
+
+  /** Loads a record into the side form and moves the focus there. */
+  function edit(record, load, firstFieldId) {
+    setEditingId(record.id)
+    setMessage(null)
+    load(record)
+    document.getElementById(firstFieldId)?.focus()
+  }
+
+  function editButton(record, label, load, firstFieldId) {
+    return (
+      <td className="row-action">
+        <button className="btn plain sm" type="button" aria-label={`Edit ${label}`} onClick={() => edit(record, load, firstFieldId)}>Edit</button>
+      </td>
+    )
+  }
+
+  function formActions(addLabel) {
+    return (
+      <div className="actions">
+        <button className="btn teal" type="submit" disabled={busy}>{editingId ? 'Save changes' : addLabel}</button>
+        {editingId && <button className="btn plain" type="button" disabled={busy} onClick={clearForms}>Cancel</button>}
+      </div>
+    )
+  }
+
+  const editedCourse = courses.find((c) => c.id === editingId)
+  const editedProgram = programs.find((p) => p.id === editingId)
+  const editedPerson = [...students, ...professors].find((p) => p.id === editingId)
+
+  function saveCourse(event) {
+    const code = course.code.trim().toUpperCase()
+    submit(event,
+      () => editingId
+        ? api(`/secretary/courses/${editingId}`, { method: 'PUT', body: course })
+        : api('/secretary/courses', { method: 'POST', body: course }),
+      editingId ? `${code} updated.` : `${code} added to the catalog.`,
+      () => setCourse(EMPTY_COURSE))
+  }
+
+  function saveProgram(event) {
+    submit(event,
+      () => editingId
+        ? api(`/secretary/programs/${editingId}`, { method: 'PUT', body: program })
+        : api('/secretary/programs', { method: 'POST', body: program }),
+      editingId ? `${program.name} updated.` : `${program.name} created.`,
+      () => setProgram(EMPTY_PROGRAM))
+  }
+
+  function savePerson(event) {
+    const username = person.username.trim().toLowerCase()
+    const changes = { ...person, password: person.password || null }
+    submit(event,
+      () => editingId
+        ? api(`/secretary/people/${editingId}`, { method: 'PUT', body: changes })
+        : api('/secretary/people', { method: 'POST', body: { ...person, role } }),
+      editingId ? `${person.name} updated. They sign in as ${username}.` : `${person.name} can now sign in as ${username}.`,
+      () => setPerson(EMPTY_PERSON))
+  }
+
   function toggleCourse(id) {
     setProgram((p) => ({ ...p, courseIds: p.courseIds.includes(id) ? p.courseIds.filter((x) => x !== id) : [...p.courseIds, id] }))
   }
@@ -76,12 +147,12 @@ export function RecordsPage() {
     <>
       <div className="page-title">
         <h1>Academic records</h1>
-        <p>Courses, degree programs, students and professors. Every new person gets a PalmNet login.</p>
+        <p>Courses, degree programs, students and professors. Every new person gets a PalmNet login. Use Edit on a row to change it.</p>
       </div>
 
       <div className="tabs" role="tablist">
         {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setMessage(null) }}>
+          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setMessage(null); clearForms() }}>
             {t.label}
           </button>
         ))}
@@ -95,18 +166,27 @@ export function RecordsPage() {
             <h2>Course catalog · {courses.length}</h2>
             <div className="panel-body flush table-wrap">
               <table className="grid">
-                <thead><tr><th>Code</th><th>Name</th><th>Credits</th></tr></thead>
-                <tbody>{courses.map((c) => <tr key={c.id}><td className="code">{c.code}</td><td>{c.name}</td><td className="tabular">{c.credits}</td></tr>)}</tbody>
+                <thead><tr><th>Code</th><th>Name</th><th>Credits</th><th><span className="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                  {courses.map((c) => (
+                    <tr key={c.id} className={c.id === editingId ? 'selected' : undefined}>
+                      <td className="code">{c.code}</td>
+                      <td>{c.name}</td>
+                      <td className="tabular">{c.credits}</td>
+                      {editButton(c, c.code, (r) => setCourse({ code: r.code, name: r.name, credits: r.credits }), 'course-code')}
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             </div>
           </section>
           <section className="panel">
-            <h2>New course</h2>
-            <form className="panel-body form" onSubmit={(e) => submit(e, () => api('/secretary/courses', { method: 'POST', body: course }), `${course.code.toUpperCase()} added to the catalog.`, () => setCourse({ code: '', name: '', credits: 4 }))}>
+            <h2>{editedCourse ? `Edit course · ${editedCourse.code}` : 'New course'}</h2>
+            <form className="panel-body form" onSubmit={saveCourse}>
               <label className="field" htmlFor="course-code">Code<input id="course-code" placeholder="SPA 310" value={course.code} onChange={(e) => setCourse({ ...course, code: e.target.value })} required /></label>
               <label className="field" htmlFor="course-name">Name<input id="course-name" value={course.name} onChange={(e) => setCourse({ ...course, name: e.target.value })} required /></label>
               <label className="field" htmlFor="course-credits">Credits<input id="course-credits" type="number" min="1" max="12" value={course.credits} onChange={(e) => setCourse({ ...course, credits: Number(e.target.value) })} required /></label>
-              <div className="actions"><button className="btn teal" type="submit" disabled={busy}>Add course</button></div>
+              {formActions('Add course')}
             </form>
           </section>
         </div>
@@ -118,14 +198,23 @@ export function RecordsPage() {
             <h2>Degree programs · {programs.length}</h2>
             <div className="panel-body flush table-wrap">
               <table className="grid">
-                <thead><tr><th>Program</th><th>Credits</th><th>Courses</th></tr></thead>
-                <tbody>{programs.map((p) => <tr key={p.id}><td>{p.name}</td><td className="tabular">{p.credits}</td><td className="muted">{p.courseIds.map(courseName).join(', ')}</td></tr>)}</tbody>
+                <thead><tr><th>Program</th><th>Credits</th><th>Courses</th><th><span className="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                  {programs.map((p) => (
+                    <tr key={p.id} className={p.id === editingId ? 'selected' : undefined}>
+                      <td>{p.name}</td>
+                      <td className="tabular">{p.credits}</td>
+                      <td className="muted">{p.courseIds.map(courseName).join(', ')}</td>
+                      {editButton(p, p.name, (r) => setProgram({ name: r.name, credits: r.credits, courseIds: [...r.courseIds] }), 'program-name')}
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             </div>
           </section>
           <section className="panel">
-            <h2>New program</h2>
-            <form className="panel-body form" onSubmit={(e) => submit(e, () => api('/secretary/programs', { method: 'POST', body: program }), `${program.name} created.`, () => setProgram({ name: '', credits: 120, courseIds: [] }))}>
+            <h2>{editedProgram ? `Edit program · ${editedProgram.name}` : 'New program'}</h2>
+            <form className="panel-body form" onSubmit={saveProgram}>
               <label className="field" htmlFor="program-name">Name<input id="program-name" placeholder="B.A. Communication" value={program.name} onChange={(e) => setProgram({ ...program, name: e.target.value })} required /></label>
               <label className="field" htmlFor="program-credits">Credits<input id="program-credits" type="number" min="1" value={program.credits} onChange={(e) => setProgram({ ...program, credits: Number(e.target.value) })} required /></label>
               <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
@@ -139,7 +228,7 @@ export function RecordsPage() {
                   ))}
                 </div>
               </fieldset>
-              <div className="actions"><button className="btn teal" type="submit" disabled={busy}>Create program</button></div>
+              {formActions('Create program')}
             </form>
           </section>
         </div>
@@ -152,14 +241,15 @@ export function RecordsPage() {
             <div className="panel-body flush table-wrap">
               <table className="grid">
                 <thead>
-                  <tr><th>Name</th><th>Username</th>{tab === 'students' ? <><th>ID</th><th>Program</th></> : <th>Department</th>}</tr>
+                  <tr><th>Name</th><th>Username</th>{tab === 'students' ? <><th>ID</th><th>Program</th></> : <th>Department</th>}<th><span className="sr-only">Actions</span></th></tr>
                 </thead>
                 <tbody>
                   {(tab === 'students' ? students : professors).map((p) => (
-                    <tr key={p.id}>
+                    <tr key={p.id} className={p.id === editingId ? 'selected' : undefined}>
                       <td>{p.name}</td>
                       <td className="muted">{p.username}</td>
                       {tab === 'students' ? <><td className="tabular">{p.registrationNumber}</td><td>{programName(p.programId)}</td></> : <td>{p.department}</td>}
+                      {editButton(p, p.name, (r) => setPerson({ ...EMPTY_PERSON, name: r.name, username: r.username, registrationNumber: r.registrationNumber ?? '', programId: r.programId ?? '', department: r.department ?? '' }), 'person-name')}
                     </tr>
                   ))}
                 </tbody>
@@ -167,11 +257,14 @@ export function RecordsPage() {
             </div>
           </section>
           <section className="panel">
-            <h2>{tab === 'students' ? 'New student' : 'New professor'}</h2>
-            <form className="panel-body form" onSubmit={(e) => submit(e, () => api('/secretary/people', { method: 'POST', body: { ...person, role } }), `${person.name} can now sign in as ${person.username.trim().toLowerCase()}.`, () => setPerson(EMPTY_PERSON))}>
+            <h2>{editedPerson ? `Edit ${tab === 'students' ? 'student' : 'professor'} · ${editedPerson.name}` : tab === 'students' ? 'New student' : 'New professor'}</h2>
+            <form className="panel-body form" onSubmit={savePerson}>
               <label className="field" htmlFor="person-name">Full name<input id="person-name" value={person.name} onChange={(e) => setPerson({ ...person, name: e.target.value })} required /></label>
               <label className="field" htmlFor="person-username">Username<input id="person-username" placeholder="first.last" value={person.username} onChange={(e) => setPerson({ ...person, username: e.target.value })} required /></label>
-              <label className="field" htmlFor="person-password">Initial password<input id="person-password" type="password" autoComplete="new-password" minLength={8} value={person.password} onChange={(e) => setPerson({ ...person, password: e.target.value })} required /></label>
+              <label className="field" htmlFor="person-password">
+                {editingId ? 'New password (optional)' : 'Initial password'}
+                <input id="person-password" type="password" autoComplete="new-password" minLength={8} placeholder={editingId ? 'Leave blank to keep the current one' : undefined} value={person.password} onChange={(e) => setPerson({ ...person, password: e.target.value })} required={!editingId} />
+              </label>
               {tab === 'students' ? (
                 <>
                   <label className="field" htmlFor="person-number">Student ID<input id="person-number" placeholder="VC-26-0001" value={person.registrationNumber} onChange={(e) => setPerson({ ...person, registrationNumber: e.target.value })} required /></label>
@@ -186,7 +279,7 @@ export function RecordsPage() {
               ) : (
                 <label className="field" htmlFor="person-department">Department<input id="person-department" placeholder="School of Business" value={person.department} onChange={(e) => setPerson({ ...person, department: e.target.value })} required /></label>
               )}
-              <div className="actions"><button className="btn teal" type="submit" disabled={busy}>{tab === 'students' ? 'Add student' : 'Add professor'}</button></div>
+              {formActions(tab === 'students' ? 'Add student' : 'Add professor')}
             </form>
           </section>
         </div>
