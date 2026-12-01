@@ -57,6 +57,17 @@ class RegistrationTest {
     }
 
     @Test
+    void aNewAlternateGoesAfterTheRemainingOne() {
+        registration.addEnrollment("alt-1", EnrollmentType.ALTERNATE);
+        registration.addEnrollment("alt-2", EnrollmentType.ALTERNATE);
+        registration.cancelEnrollment("alt-1");
+
+        Enrollment added = registration.addEnrollment("alt-3", EnrollmentType.ALTERNATE);
+
+        assertThat(added.getPriority()).isEqualTo(3);
+    }
+
+    @Test
     void confirmRequiresExactlyFourFirstChoices() {
         addPrimaries(3);
 

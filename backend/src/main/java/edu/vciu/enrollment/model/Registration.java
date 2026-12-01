@@ -45,9 +45,18 @@ public class Registration {
                     ? "You already have 4 first-choice courses. Remove one or add this course as an alternate."
                     : "You already have 2 alternates. Remove one to add another.");
         }
-        Enrollment enrollment = new Enrollment(offeringId, type, active + 1);
+        Enrollment enrollment = new Enrollment(offeringId, type, nextPriority(type));
         enrollments.add(enrollment);
         return enrollment;
+    }
+
+    /** A new choice goes after the active ones, even when an earlier one was cancelled. */
+    private int nextPriority(EnrollmentType type) {
+        return enrollments.stream()
+                .filter(e -> e.isActive() && e.getType() == type)
+                .mapToInt(Enrollment::getPriority)
+                .max()
+                .orElse(0) + 1;
     }
 
     public Enrollment cancelEnrollment(String offeringId) {
