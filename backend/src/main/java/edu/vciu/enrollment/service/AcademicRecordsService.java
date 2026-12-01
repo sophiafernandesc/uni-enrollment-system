@@ -4,14 +4,17 @@ import edu.vciu.enrollment.dto.CourseRequest;
 import edu.vciu.enrollment.dto.PersonRequest;
 import edu.vciu.enrollment.dto.ProgramRequest;
 import edu.vciu.enrollment.exception.BusinessRuleException;
+import edu.vciu.enrollment.exception.NotFoundException;
 import edu.vciu.enrollment.model.Course;
 import edu.vciu.enrollment.model.Professor;
 import edu.vciu.enrollment.model.Program;
 import edu.vciu.enrollment.model.Role;
 import edu.vciu.enrollment.model.Student;
 import edu.vciu.enrollment.model.User;
+import edu.vciu.enrollment.repository.CourseOfferingRepository;
 import edu.vciu.enrollment.repository.CourseRepository;
 import edu.vciu.enrollment.repository.ProgramRepository;
+import edu.vciu.enrollment.repository.RegistrationRepository;
 import edu.vciu.enrollment.repository.UserRepository;
 import java.util.Comparator;
 import java.util.List;
@@ -25,15 +28,21 @@ public class AcademicRecordsService {
     private final UserRepository userRepository;
     private final ProgramRepository programRepository;
     private final CourseRepository courseRepository;
+    private final CourseOfferingRepository courseOfferingRepository;
+    private final RegistrationRepository registrationRepository;
     private final PasswordEncoder passwordEncoder;
 
     public AcademicRecordsService(UserRepository userRepository,
                                   ProgramRepository programRepository,
                                   CourseRepository courseRepository,
+                                  CourseOfferingRepository courseOfferingRepository,
+                                  RegistrationRepository registrationRepository,
                                   PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.programRepository = programRepository;
         this.courseRepository = courseRepository;
+        this.courseOfferingRepository = courseOfferingRepository;
+        this.registrationRepository = registrationRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -64,8 +73,27 @@ public class AcademicRecordsService {
         return userRepository.save(user);
     }
 
+    /**
+     * Removes a person the records no longer depend on. A professor who teaches in a curriculum or a
+     * student with a registration stays, so no course loses its professor and no seat stays taken.
+     */
     public void deletePerson(String userId) {
-        userRepository.deleteById(userId);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("Person not found."));
+        switch (user.getRole()) {
+            case SECRETARY -> throw new BusinessRuleException("Secretary accounts are managed by the IT office.");
+            case PROFESSOR -> {
+                if (courseOfferingRepository.existsByProfessorId(userId)) {
+                    throw new BusinessRuleException(user.getName() + " teaches courses in a semester curriculum and cannot be removed.");
+                }
+            }
+            case STUDENT -> {
+                if (registrationRepository.existsByStudentId(userId)) {
+                    throw new BusinessRuleException(user.getName() + " has a course registration and cannot be removed.");
+                }
+            }
+        }
+        userRepository.delete(user);
     }
 
     public List<User> listByRole(Role role) {
@@ -83,8 +111,14 @@ public class AcademicRecordsService {
         return programRepository.save(program);
     }
 
+    /** A program can only be removed when no student belongs to it. */
     public void deleteProgram(String programId) {
-        programRepository.deleteById(programId);
+        Program program = programRepository.findById(programId)
+                .orElseThrow(() -> new NotFoundException("Program not found."));
+        if (userRepository.existsByProgramId(programId)) {
+            throw new BusinessRuleException("Students belong to " + program.getName() + ", so it cannot be removed.");
+        }
+        programRepository.delete(program);
     }
 
     public List<Program> listPrograms() {
@@ -100,8 +134,17 @@ public class AcademicRecordsService {
         return courseRepository.save(new Course(code, request.name().trim(), request.credits()));
     }
 
+    /** A course offered in a curriculum stays; otherwise it is also taken out of every program. */
     public void deleteCourse(String courseId) {
-        courseRepository.deleteById(courseId);
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new NotFoundException("Course not found."));
+        if (courseOfferingRepository.existsByCourseId(courseId)) {
+            throw new BusinessRuleException(course.getCode() + " is offered in a semester curriculum and cannot be removed.");
+        }
+        List<Program> programs = programRepository.findByCourseIds(courseId);
+        programs.forEach(program -> program.removeCourse(courseId));
+        programRepository.saveAll(programs);
+        courseRepository.delete(course);
     }
 
     public List<Course> listCourses() {
