@@ -109,6 +109,14 @@ button, input, select { font: inherit; }
   font-size: .9rem; font-weight: 400; padding: 7px 9px; border-radius: 4px; border: 1px solid #b9c2cc; color: var(--ink);
   background: linear-gradient(#f6f8fa, #fff); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .08); min-width: 0;
 }
+.password-field { display: flex; min-width: 0; }
+.password-field input { flex: 1; border-radius: 4px 0 0 4px; }
+.password-field .reveal { display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; border: 1px solid #b9c2cc; border-left: 0; border-radius: 0 4px 4px 0; background: linear-gradient(#fff 0%, #f3f5f7 50%, #e8ecf0 51%, #f1f3f5 100%); color: var(--navy); font: 600 .74rem var(--f-body); cursor: pointer; }
+.password-field .reveal:hover { background: linear-gradient(#fff, #e8ecf0); }
+.password-field .reveal .icon { width: 16px; height: 16px; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: .84rem; color: var(--ink); cursor: pointer; }
+.check input { margin: 3px 0 0; accent-color: var(--teal); }
+.check small { display: block; font-size: .74rem; color: var(--muted); }
 .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; font-size: .84rem; }
 .checks label { display: flex; gap: 6px; align-items: center; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

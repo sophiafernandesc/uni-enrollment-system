@@ -1,22 +1,47 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api'
 const SESSION_KEY = 'vciu.session'
+const USERNAME_KEY = 'vciu.username'
+
+// "Remember me" keeps the session in localStorage (survives closing the browser);
+// otherwise it lives in sessionStorage and ends with the tab. The password is never stored.
+function read(storage, key) {
+  try {
+    return storage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function write(storage, key, value) {
+  try {
+    if (value == null) storage.removeItem(key)
+    else storage.setItem(key, value)
+  } catch {
+    // Storage blocked (private mode): the session stays in memory until the page reloads.
+  }
+}
 
 export function loadSession() {
   try {
-    const session = JSON.parse(localStorage.getItem(SESSION_KEY))
+    const session = JSON.parse(read(localStorage, SESSION_KEY) ?? read(sessionStorage, SESSION_KEY))
     return session?.token ? session : null
   } catch {
     return null
   }
 }
 
-export function saveSession(session) {
-  try {
-    if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session))
-    else localStorage.removeItem(SESSION_KEY)
-  } catch {
-    // Private mode: the session lasts until the tab closes.
-  }
+export function saveSession(session, remember = false) {
+  write(localStorage, SESSION_KEY, null)
+  write(sessionStorage, SESSION_KEY, null)
+  if (session) write(remember ? localStorage : sessionStorage, SESSION_KEY, JSON.stringify(session))
+}
+
+export function loadRememberedUsername() {
+  return read(localStorage, USERNAME_KEY) ?? ''
+}
+
+export function saveRememberedUsername(username) {
+  write(localStorage, USERNAME_KEY, username || null)
 }
 
 /** Raised for any non-2xx response. `message` is the API's problem detail, ready to show. */

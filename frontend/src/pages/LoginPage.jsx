@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import deco from '../assets/deco-flamingo.svg'
+import { loadRememberedUsername } from '../api/client.js'
 import { HOME_BY_ROLE, useAuth } from '../auth/useAuth.js'
+import { Icon } from '../components/Icon.jsx'
 import { Notice } from '../components/Notice.jsx'
 import { PublicLayout } from '../components/PublicLayout.jsx'
 
 export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
-  const [username, setUsername] = useState('')
+  const [username, setUsername] = useState(loadRememberedUsername)
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [remember, setRemember] = useState(() => loadRememberedUsername() !== '')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(null)
 
@@ -18,7 +22,7 @@ export function LoginPage() {
     setBusy(true)
     setMessage(null)
     try {
-      const session = await login(username.trim(), password)
+      const session = await login(username.trim(), password, remember)
       navigate(HOME_BY_ROLE[session.role], { replace: true })
     } catch (error) {
       setMessage({ kind: 'error', text: error.message })
@@ -38,9 +42,29 @@ export function LoginPage() {
               Username
               <input id="username" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
             </label>
-            <label className="field" htmlFor="password">
-              Password
-              <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <div className="field">
+              <label htmlFor="password">Password</label>
+              <div className="password-field">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button className="reveal" type="button" aria-controls="password" aria-pressed={showPassword} onClick={() => setShowPassword((shown) => !shown)}>
+                  <Icon name={showPassword ? 'eye-off' : 'eye'} />
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+            </div>
+            <label className="check">
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+              <span>
+                Remember me on this computer
+                <small>Keeps you signed in and fills in your username next time. Do not use on a shared computer.</small>
+              </span>
             </label>
             <Notice message={message} />
             <div className="actions">
@@ -55,9 +79,6 @@ export function LoginPage() {
               <p className="quote">“Forgot your password? So did Deco.”</p>
               <p className="muted">Visit the Registrar's Office in Deco Hall, room 101. Bring a photo ID and patience.</p>
             </div>
-          </div>
-          <div className="notice">
-            <b>Demo accounts</b> (password <code>sunshine87</code>): student <code>ana.ribeiro</code>, professor <code>dana.whitlock</code>, registrar <code>registrar</code>.
           </div>
         </div>
       </div>
