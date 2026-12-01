@@ -1,60 +1,66 @@
 import { Link } from 'react-router'
 import campus from '../assets/campus.jpg'
 import deco from '../assets/deco-flamingo.png'
+import { Ads } from '../components/Ads.jsx'
+import { CampusCard } from '../components/CampusCard.jsx'
+import { NewsList } from '../components/NewsList.jsx'
 import { PublicLayout } from '../components/PublicLayout.jsx'
-
-const NEWS = [
-  { month: 'Nov', day: 23, title: 'Spring 2027 registration is open', text: 'Sign in to PalmNet to choose four courses and up to two alternates. Registration closes December 11.' },
-  { month: 'Nov', day: 18, title: 'VCIU ranked #1 in Leonida for sunlight per student', text: 'The Office of Rankings celebrated with a ribbon cutting at the pool.' },
-  { month: 'Nov', day: 9, title: 'A reminder from Campus Security', text: 'The marina is not student parking. Vessels left at Dock C after 10 p.m. will be towed, again.' },
-]
+import { WeatherWidget } from '../components/WeatherWidget.jsx'
+import { CAMPUSES } from '../content/campuses.js'
+import { latestNews } from '../content/news.js'
 
 export function HomePage() {
   return (
     <PublicLayout>
       <section className="hero" style={{ backgroundImage: `url(${campus})` }}>
         <div className="wrap">
+          <p className="kicker">Est. 1987 · Ocean Beach, Leonida</p>
           <h1>Discover your future<br />in Vice City.</h1>
           <p className="tagline">Your future has a place in the sun.</p>
-          <p>Programs in languages, international relations and business on our Ocean Beach campus.</p>
+          <p>Business, languages, technology and marine science on six campuses, from Ocean Beach to the Leonida Keys.</p>
           <div className="actions">
             <Link className="btn lg" to="/login">Sign in to PalmNet</Link>
-            <a className="btn plain lg" href="#programs">View programs</a>
+            <Link className="btn plain lg" to="/programs">View programs</Link>
           </div>
           <p className="fine">Accredited since 1987.* &nbsp;*Renewal paperwork in progress.</p>
         </div>
       </section>
+
       <div className="quick">
-        <div><b>Programs</b><span>Languages and business</span></div>
-        <div><b>Language Center</b><span>Little Havana campus</span></div>
-        <div><b>Academic Calendar</b><span>Spring 2027 · classes start Jan 11</span></div>
-        <div><b>Contact</b><span>(305) 555-0187</span></div>
+        <Link to="/programs"><b>Programs</b><span>8 bachelor's degrees in 5 schools</span></Link>
+        <Link to="/campuses"><b>Campuses</b><span>From Vice City to the Keys</span></Link>
+        <Link to="/news/spring-2027-registration"><b>Registration</b><span>Spring 2027 · closes Dec 11</span></Link>
+        <Link to="/athletics"><b>Go Flamingos</b><span>Swamp Bowl · Sat, Dec 5</span></Link>
       </div>
+
       <div className="wrap home-body">
         <div className="col">
-          <section className="panel" id="news">
-            <h2>Campus News</h2>
-            <div className="panel-body news">
-              {NEWS.map((item) => (
-                <article key={item.title}>
-                  <div className="date">{item.month}<b>{item.day}</b></div>
-                  <div>
-                    <h4>{item.title}</h4>
-                    <p>{item.text}</p>
-                  </div>
-                </article>
-              ))}
+          <section className="panel">
+            <h2>Campus News <Link className="panel-link" to="/news">All news ›</Link></h2>
+            <div className="panel-body">
+              <NewsList items={latestNews(4)} />
             </div>
           </section>
-          <section className="panel" id="programs">
-            <h2 className="coral">Featured Programs</h2>
+
+          <section className="panel">
+            <h2 className="coral">Six campuses across Leonida <Link className="panel-link" to="/campuses">Campus guide ›</Link></h2>
+            <div className="panel-body campus-grid compact">
+              {CAMPUSES.map((c) => <CampusCard key={c.slug} campus={c} compact />)}
+            </div>
+          </section>
+
+          <section className="panel">
+            <h2 className="navy">Featured Programs <Link className="panel-link" to="/programs">All programs ›</Link></h2>
             <div className="panel-body">
-              <p><b>B.A. International Languages</b> · 120 credits · Spanish, French, Portuguese and English for global careers.</p>
-              <p><b>B.S. International Business</b> · 124 credits · Trade, logistics and finance in the gateway to the Caribbean. Business Ethics remains an elective.</p>
+              <p><b>B.A. International Languages</b> · 120 credits · Spanish, Portuguese, French and English, with classes at the Little Havana Language Center.</p>
+              <p><b>B.S. International Business</b> · 124 credits · Trade and finance in the gateway to the Caribbean. Business Ethics remains an elective.</p>
+              <p><b>B.S. Marine &amp; Wetland Science</b> · 124 credits · Reefs in the Keys, mangroves in Grassrivers, and Alligator Awareness 101.</p>
             </div>
           </section>
         </div>
+
         <aside className="col">
+          <WeatherWidget />
           <section className="panel">
             <h2 className="navy">From the Dean</h2>
             <div className="panel-body">
@@ -62,27 +68,19 @@ export function HomePage() {
               <small className="muted">Dr. Lorraine Castellano, Dean of Students</small>
             </div>
           </section>
-          <section className="panel" id="athletics">
+          <section className="panel">
             <h2 className="pink">Go Flamingos!</h2>
             <div className="panel-body mascot-row">
               <img src={deco} alt="Deco the Flamingo, VCIU's mascot, in sunglasses and a navy VCIU sweater" />
               <div>
-                <b>Homecoming Game</b>
+                <b>The 37th Swamp Bowl</b>
                 <span>Flamingos vs. Leonida State Gators</span>
                 <span>Sat, Dec 5 · Deco Field</span>
+                <Link to="/athletics">Schedule ›</Link>
               </div>
             </div>
           </section>
-          <div className="ad autos">
-            <b>Sunshine Autos</b>
-            <span>Official sponsor of Parking Lot B</span>
-            <small>Student financing. Minimal questions asked.</small>
-          </div>
-          <div className="ad cu">
-            <b>Flamingo Federal Credit Union</b>
-            <span>Student loans with a smile.*</span>
-            <small>*Smile not included. Rates subject to mood.</small>
-          </div>
+          <Ads />
         </aside>
       </div>
     </PublicLayout>

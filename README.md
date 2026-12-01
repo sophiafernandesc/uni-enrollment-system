@@ -580,7 +580,8 @@ Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`
         ├── /api                 # 🔌 Cliente HTTP com o token.
         ├── /auth                # 🔐 Sessão, login e rotas por perfil.
         ├── /components          # 🧱 Layouts, brasão, medidor de vagas, mensagens.
-        ├── /pages               # 📄 Home, login, 404 e telas de aluno, professor e secretaria.
+        ├── /content             # 📰 Textos do site público: notícias, programas, campi, athletics.
+        ├── /pages               # 📄 Site público, login, 404 e telas de aluno, professor e secretaria.
         ├── /styles              # 🎨 Visual Web 2.0 da VCIU.
         ├── /assets              # 🖼️ Foto do campus e Deco, o mascote.
         └── /utils               # 🛠️ Datas, dinheiro e estados das disciplinas.
@@ -590,7 +591,7 @@ Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`
 
 ## 🎥 Demonstração
 
-O portal se chama **PalmNet**: a VCIU o lançou em 2005 e fez o último redesign em 2012. O visual é de 2012, mas o funcionamento é atual.
+O sistema tem duas partes. O **site público da VCIU** (home, programas, campi, notícias e athletics) é ambientação: conteúdo estático com o humor de Vice City e as regiões de Leonida, sem regras de negócio. O **PalmNet** é o portal acadêmico com login, onde ficam os requisitos do trabalho. A VCIU o lançou em 2005 e fez o último redesign em 2012: o visual é de 2012, mas o funcionamento é atual.
 
 | Tela | Captura |
 | :---: | :---: |
@@ -600,8 +601,8 @@ O portal se chama **PalmNet**: a VCIU o lançou em 2005 e fez o último redesign
 | <img src="docs/screenshots/student.jpg" alt="Matrícula do aluno" width="420px"> | <img src="docs/screenshots/student-mobile.jpg" alt="Matrícula no celular" width="200px"> |
 | **Secretaria: semestre, currículo e encerramento** | **Secretaria: cadastros** |
 | <img src="docs/screenshots/secretary.jpg" alt="Tela de semestres da secretaria" width="420px"> | <img src="docs/screenshots/records.jpg" alt="Cadastros da secretaria" width="420px"> |
-| **Professor: disciplinas e lista de alunos** | |
-| <img src="docs/screenshots/professor.jpg" alt="Tela do professor" width="420px"> | |
+| **Professor: disciplinas e lista de alunos** | **Site público: Athletics** |
+| <img src="docs/screenshots/professor.jpg" alt="Tela do professor" width="420px"> | <img src="docs/screenshots/athletics.jpg" alt="Página de Athletics" width="420px"> |
 
 ---
 

@@ -28,8 +28,15 @@ package "frontend (React + Vite)" as FE {
     + logout()
   }
   class "api()" as ApiClient <<fetch + Bearer token>>
+  class PublicLayout <<layout público>>
   class HomePage <<página pública>>
+  class ProgramsPage <<página pública>>
+  class CampusesPage <<página pública>>
+  class NewsPage <<página pública>>
+  class NewsArticlePage <<página pública>>
+  class AthleticsPage <<página pública>>
   class LoginPage <<página pública>>
+  class "content/*.js" as Content <<textos do site>>
   class RegistrationPage <<aluno>>
   class ProfessorPage <<professor>>
   class SemesterPage <<secretaria>>
@@ -177,7 +184,19 @@ package "config" {
 
 App ..> AuthProvider
 App ..> HomePage
+App ..> ProgramsPage
+App ..> CampusesPage
+App ..> NewsPage
+App ..> NewsArticlePage
+App ..> AthleticsPage
 App ..> LoginPage
+HomePage ..> PublicLayout
+HomePage ..> Content
+NewsPage ..> Content
+NewsArticlePage ..> Content
+ProgramsPage ..> Content
+CampusesPage ..> Content
+AthleticsPage ..> Content
 App ..> RegistrationPage
 App ..> ProfessorPage
 App ..> SemesterPage

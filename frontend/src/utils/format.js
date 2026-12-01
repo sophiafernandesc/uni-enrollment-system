@@ -44,3 +44,21 @@ export const ENROLLMENT_STATUS = {
   COURSE_CANCELLED: { kind: 'bad', label: 'Course cancelled' },
   DISCARDED: { kind: 'off', label: 'Not needed' },
 }
+
+/** Calendar dates ("2026-12-05") without a time zone shift. */
+function parseDay(isoDate) {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+const dayFormat = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+
+export function formatDay(isoDate) {
+  return dayFormat.format(parseDay(isoDate))
+}
+
+/** For the calendar badges: { month: 'Nov', day: 23 }. */
+export function dayParts(isoDate) {
+  const date = parseDay(isoDate)
+  return { month: date.toLocaleString('en-US', { month: 'short' }), day: date.getDate() }
+}
