@@ -85,7 +85,7 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje, a secre
 **Ambientação:** o sistema é o portal da *Vice City International University (VCIU)*, fundada em 1987 em Ocean Beach, Vice City. O portal foi criado em 2005 e redesenhado em 2012; continua com cara de 2012, mas funciona como software moderno. A interface é em inglês, com o humor satírico de uma universidade de Vice City nas notícias e anúncios. Mensagens do sistema, regras e valores são sempre claros e sérios.
 
 > [!IMPORTANT]
-> **Projeto acadêmico, sem fins comerciais.** Vice City e Leonida são locais fictícios da série *Grand Theft Auto*, marca registrada da Rockstar Games / Take-Two Interactive. Este trabalho não tem afiliação, patrocínio ou endosso da Rockstar Games. A ambientação é usada apenas como tema, com autorização do professor da disciplina.
+> **Projeto acadêmico, sem fins comerciais.** Vice City e Leonida são locais fictícios da série *Grand Theft Auto*, marca registrada da Rockstar Games / Take-Two Interactive. Este trabalho não tem afiliação, patrocínio ou endosso da Rockstar Games. A ambientação é usada apenas como tema.
 >
 > A VCIU, o PalmNet, o mascote Deco, o escudo, o mapa ilustrado de Leonida, o letreiro neon "Vice City" e todos os textos são criação própria. O projeto não inclui arquivos, capturas de tela, fontes ou logotipos extraídos dos jogos.
 
@@ -156,6 +156,8 @@ Critérios de aceitação:
 - [ ] Senhas são armazenadas com hash, nunca em texto puro.
 - [ ] Credenciais inválidas exibem uma mensagem genérica, sem revelar se o usuário existe.
 - [ ] Após o login, o usuário é levado ao portal do seu perfil.
+- [ ] O usuário pode mostrar a senha digitada antes de enviar.
+- [ ] Com "Remember me", a sessão continua após fechar o navegador e o usuário é preenchido no próximo acesso; sem a opção, a sessão termina ao fechar a aba. A senha nunca é guardada no navegador.
 - [ ] Um usuário não acessa funções de outro perfil, nem chamando a API diretamente.
 
 #### 🎓 Aluno
@@ -451,7 +453,7 @@ Erros seguem o formato RFC 9457 (`application/problem+json`), com a mensagem em 
 | :---: | :--- | :--- | :--- |
 | v1 | 1 e 2 | [Casos de uso](docs/uml/v1/casos-de-uso.svg) · [Classes](docs/uml/v1/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v1/arquitetura.svg) | Modelo de análise e projeto estrutural. |
 | v2 | 3 | [Classes](docs/uml/v2/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v2/arquitetura.svg) | Login com JWT: `TokenService`, `InvalidCredentialsException`, `GlobalExceptionHandler`, `DataSeeder` e beans de JWT e CORS no `SecurityConfig`. Casos de uso sem alteração. |
-| v3 | 4 | [Classes](docs/uml/v3/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v3/arquitetura.svg) | Serviços implementados. Novos: `NotFoundException`, `CourseOffering.takeSeat()`, `Registration.activeOfferingIds()`, `ClockConfig`, DTOs de cadastro (`CourseRequest`, `ProgramRequest`, `PersonRequest`, `OfferingRequest`) e `OfferingView`. Rotas de listagem da secretaria. Front-end React no diagrama de arquitetura. Casos de uso sem alteração. |
+| v3 | 4 | [Classes](docs/uml/v3/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v3/arquitetura.svg) | Serviços implementados. Novos: `NotFoundException`, `CourseOffering.takeSeat()`, `Registration.activeOfferingIds()`, `ClockConfig`, DTOs de cadastro (`CourseRequest`, `ProgramRequest`, `PersonRequest`, `OfferingRequest`) e `OfferingView`. Rotas de listagem da secretaria. Front-end React no diagrama de arquitetura. Revisão de alinhamento com o código: consultas dos repositórios, campos dos DTOs, dependências de `PasswordEncoder`, `Clock` e `findAndModify`, `RequireRole`/`PortalLayout` e "Remember me" no front-end, índices `{unique}` e `Semester` lançando `BusinessRuleException`. Casos de uso sem alteração. |
 
 ---
 
@@ -485,7 +487,7 @@ Sem `MONGODB_URI`, o back-end tenta usar um MongoDB local (`mongodb://localhost:
 | :--- | :--- | :--- |
 | `VITE_API_URL` | URL da API. Opcional em desenvolvimento: o Vite encaminha `/api` para `http://localhost:8080`. | `https://api.vciu.example/api` |
 
-### 🌴 Dados de exemplo
+### 🌴 Dados de exemplo e contas de demonstração
 
 Na primeira execução com o banco vazio, o sistema cria o semestre **Spring 2027** (matrículas de 23/11 a 11/12/2026), 2 cursos, 8 disciplinas ofertadas e as contas abaixo. A senha de todas é `sunshine87`.
 
@@ -539,7 +541,7 @@ cd frontend
 npm install
 npm run dev
 ```
-🎨 *O portal estará disponível em **http://localhost:5173**. Entre com uma das contas de exemplo.*
+🎨 *O portal estará disponível em **http://localhost:5173**. Entre com uma das [contas de demonstração](#-dados-de-exemplo-e-contas-de-demonstração).*
 
 Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`).
 
@@ -595,7 +597,7 @@ Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`
 
 O sistema tem duas partes. O **site público da VCIU** (home, programas, campi, notícias e athletics) é ambientação: conteúdo estático com o humor de Vice City e as regiões de Leonida, sem regras de negócio. O **PalmNet** é o portal acadêmico com login, onde ficam os requisitos do trabalho. A VCIU o lançou em 2005 e fez o último redesign em 2012: o visual é de 2012, mas o funcionamento é atual.
 
-Na home ficam o cartão-postal "Greetings from Vice City", com o letreiro neon, e o mapa ilustrado de Leonida com os seis campi: cada pin é um botão que mostra o campus. O mapa completo está em `/campuses`, onde cada campus aparece com especialização, ilustração e descrição. Em Athletics, a faixa do Swamp Bowl usa a flâmula dos Flamingos, e o Deco veste a jaqueta varsity da VCIU.
+Na home ficam o cartão-postal "Greetings from Vice City", com o letreiro neon, e o mapa ilustrado de Leonida com os seis campi: cada pin é um botão que mostra o campus. Para entrar no PalmNet, use as [contas de demonstração](#-dados-de-exemplo-e-contas-de-demonstração) (senha `sunshine87`). O mapa completo está em `/campuses`, onde cada campus aparece com especialização, ilustração e descrição. Em Athletics, a faixa do Swamp Bowl usa a flâmula dos Flamingos, e o Deco veste a jaqueta varsity da VCIU.
 
 | Tela | Captura |
 | :---: | :---: |

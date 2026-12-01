@@ -24,10 +24,16 @@ title Vice City International University — Sistema de Matrículas\nArquitetura
 package "frontend (React + Vite)" as FE {
   class App <<rotas>>
   class AuthProvider <<contexto>> {
-    + login(username : String, password : String)
+    + login(username : String, password : String, remember : boolean)
     + logout()
   }
-  class "api()" as ApiClient <<fetch + Bearer token>>
+  class RequireRole <<guarda de rota>>
+  class PortalLayout <<layout do PalmNet>>
+  class "api/client.js" as ApiClient <<fetch + Bearer token>> {
+    + api(path : String, options) : Promise
+    + loadSession() / saveSession(session, remember : boolean)
+    + loadRememberedUsername() / saveRememberedUsername(username : String)
+  }
   class PublicLayout <<layout público>>
   class HomePage <<página pública>>
   class ProgramsPage <<página pública>>
@@ -36,6 +42,7 @@ package "frontend (React + Vite)" as FE {
   class NewsArticlePage <<página pública>>
   class AthleticsPage <<página pública>>
   class LoginPage <<página pública>>
+  class NotFoundPage <<página pública>>
   class "content/*.js" as Content <<textos do site>>
   class RegistrationPage <<aluno>>
   class ProfessorPage <<professor>>
@@ -118,12 +125,24 @@ package "service" {
 }
 
 package "repository (Spring Data MongoDB)" as REPO {
-  interface UserRepository
+  interface UserRepository {
+    + findByUsername(username : String) : Optional<User>
+    + findAllByRole(role : Role) : List<User>
+  }
   interface ProgramRepository
-  interface CourseRepository
+  interface CourseRepository {
+    + findByCode(code : String) : Optional<Course>
+  }
   interface SemesterRepository
-  interface CourseOfferingRepository
-  interface RegistrationRepository
+  interface CourseOfferingRepository {
+    + findBySemesterId(semesterId : String) : List<CourseOffering>
+    + findByProfessorId(professorId : String) : List<CourseOffering>
+  }
+  interface RegistrationRepository {
+    + findByStudentIdAndSemesterId(studentId : String, semesterId : String) : Optional<Registration>
+    + findBySemesterId(semesterId : String) : List<Registration>
+    + findByEnrollmentsOfferingId(offeringId : String) : List<Registration>
+  }
   interface BillingNotificationRepository
 }
 
@@ -135,17 +154,63 @@ package "billing" {
 }
 
 package "dto" {
-  class LoginRequest <<record>>
-  class AuthResponse <<record>>
-  class RegistrationRequest <<record>>
-  class EnrollmentRequest <<record>>
-  class PeriodRequest <<record>>
-  class SemesterRequest <<record>>
-  class OfferingRequest <<record>>
-  class CourseRequest <<record>>
-  class ProgramRequest <<record>>
-  class PersonRequest <<record>>
-  class OfferingView <<record>>
+  class LoginRequest <<record>> {
+    username : String
+    password : String
+  }
+  class AuthResponse <<record>> {
+    token : String
+    role : Role
+    name : String
+  }
+  class RegistrationRequest <<record>> {
+    primaryOfferingIds : List<String> {4}
+    alternateOfferingIds : List<String> {0..2}
+  }
+  class EnrollmentRequest <<record>> {
+    offeringId : String
+    type : EnrollmentType
+  }
+  class PeriodRequest <<record>> {
+    start : LocalDateTime
+    end : LocalDateTime
+  }
+  class SemesterRequest <<record>> {
+    name : String
+  }
+  class OfferingRequest <<record>> {
+    courseId : String
+    professorId : String
+    schedule : String
+  }
+  class CourseRequest <<record>> {
+    code : String
+    name : String
+    credits : int
+  }
+  class ProgramRequest <<record>> {
+    name : String
+    credits : int
+    courseIds : List<String>
+  }
+  class PersonRequest <<record>> {
+    role : Role
+    name : String
+    username : String
+    password : String {min 8}
+    registrationNumber : String
+    programId : String
+    department : String
+  }
+  class OfferingView <<record>> {
+    id, semesterId, courseId : String
+    courseCode, courseName : String
+    credits : int
+    professorId, professorName : String
+    schedule : String
+    enrolledCount, maxStudents, minStudents : int
+    status : OfferingStatus
+  }
 }
 
 package "security" {
@@ -202,6 +267,12 @@ App ..> ProfessorPage
 App ..> SemesterPage
 App ..> RecordsPage
 AuthProvider ..> ApiClient
+App ..> RequireRole : rotas do PalmNet
+App ..> PortalLayout
+App ..> NotFoundPage
+RequireRole ..> AuthProvider : sessão e papel
+PortalLayout ..> AuthProvider : logout
+LoginPage ..> AuthProvider : login
 RegistrationPage ..> ApiClient
 ProfessorPage ..> ApiClient
 SemesterPage ..> ApiClient
@@ -240,6 +311,12 @@ AcademicRecordsService ..> UserRepository
 AcademicRecordsService ..> ProgramRepository
 AcademicRecordsService ..> CourseRepository
 TokenService ..> SecurityConfig : usa JwtEncoder
+AuthService ..> SecurityConfig : PasswordEncoder (BCrypt)
+AcademicRecordsService ..> SecurityConfig : PasswordEncoder (BCrypt)
+DataSeeder ..> SecurityConfig : PasswordEncoder (BCrypt)
+RegistrationService ..> ClockConfig : Clock
+SemesterService ..> ClockConfig : Clock
+CourseOfferingService ..> DB : findAndModify\n(enrolledCount < 60)
 
 BillingNotifier <|.. RecordingBillingNotifier
 RecordingBillingNotifier ..> BillingNotificationRepository

@@ -28,10 +28,9 @@ package "model" {
   abstract class User {
     - id : String
     - name : String
-    - username : String
+    - username : String {unique}
     - passwordHash : String
     - role : Role
-    + getRole() : Role
   }
 
   class Student {
@@ -63,7 +62,7 @@ package "model" {
 
   class Course <<disciplina>> {
     - id : String
-    - code : String
+    - code : String {unique}
     - name : String
     - credits : int
   }
@@ -213,13 +212,20 @@ Registration ..> BusinessRuleException : lança >
 Enrollment ..> BusinessRuleException : lança >
 CourseOffering ..> BusinessRuleException : lança >
 RegistrationPeriod ..> BusinessRuleException : lança >
+Semester ..> BusinessRuleException : lança >
 
 
 note bottom of Registration
   No máximo 4 inscrições PRIMARY e 2 ALTERNATE ativas.
   A mesma disciplina não pode ter duas inscrições ativas.
-  Um registro por aluno e semestre.
+  Um registro por aluno e semestre
+  (índice único studentId + semesterId).
 end note
+
+legend bottom left
+  Getters, setters e construtores omitidos.
+  {unique} = índice único no MongoDB.
+endlegend
 
 note bottom of CourseOffering
   Vaga reservada com incremento atômico
