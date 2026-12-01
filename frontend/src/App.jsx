@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { RequireRole } from './auth/RequireRole.jsx'
 import { HOME_BY_ROLE, useAuth } from './auth/useAuth.js'
 import { PortalLayout } from './components/PortalLayout.jsx'
+import { ScrollToTop } from './components/ScrollToTop.jsx'
 import { AthleticsPage } from './pages/AthleticsPage.jsx'
 import { CampusesPage } from './pages/CampusesPage.jsx'
 import { HomePage } from './pages/HomePage.jsx'
@@ -26,19 +27,22 @@ function portal(role, page) {
 export default function App() {
   const { session } = useAuth()
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/programs" element={<ProgramsPage />} />
-      <Route path="/campuses" element={<CampusesPage />} />
-      <Route path="/news" element={<NewsPage />} />
-      <Route path="/news/:slug" element={<NewsArticlePage />} />
-      <Route path="/athletics" element={<AthleticsPage />} />
-      <Route path="/login" element={session ? <Navigate to={HOME_BY_ROLE[session.role]} replace /> : <LoginPage />} />
-      <Route path="/student" element={portal('STUDENT', <RegistrationPage />)} />
-      <Route path="/professor" element={portal('PROFESSOR', <ProfessorPage />)} />
-      <Route path="/secretary" element={portal('SECRETARY', <SemesterPage />)} />
-      <Route path="/secretary/records" element={portal('SECRETARY', <RecordsPage />)} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/programs" element={<ProgramsPage />} />
+        <Route path="/campuses" element={<CampusesPage />} />
+        <Route path="/news" element={<NewsPage />} />
+        <Route path="/news/:slug" element={<NewsArticlePage />} />
+        <Route path="/athletics" element={<AthleticsPage />} />
+        <Route path="/login" element={session ? <Navigate to={HOME_BY_ROLE[session.role]} replace /> : <LoginPage />} />
+        <Route path="/student" element={portal('STUDENT', <RegistrationPage />)} />
+        <Route path="/professor" element={portal('PROFESSOR', <ProfessorPage />)} />
+        <Route path="/secretary" element={portal('SECRETARY', <SemesterPage />)} />
+        <Route path="/secretary/records" element={portal('SECRETARY', <RecordsPage />)} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </>
   )
 }
