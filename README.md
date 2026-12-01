@@ -85,7 +85,9 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje, a secre
 **Ambientação:** o sistema é o portal da *Vice City International University (VCIU)*, fundada em 1987 em Ocean Beach, Vice City. O portal foi criado em 2005 e redesenhado em 2012; continua com cara de 2012, mas funciona como software moderno. A interface é em inglês, com o humor satírico de uma universidade de Vice City nas notícias e anúncios. Mensagens do sistema, regras e valores são sempre claros e sérios.
 
 > [!IMPORTANT]
-> A VCIU é uma instituição fictícia. Vice City e Leonida aparecem apenas como cenário. Este projeto não tem relação com a Rockstar Games e não utiliza marcas, logotipos ou recursos dela.
+> **Projeto acadêmico, sem fins comerciais.** Vice City e Leonida são locais fictícios da série *Grand Theft Auto*, marca registrada da Rockstar Games / Take-Two Interactive. Este trabalho não tem afiliação, patrocínio ou endosso da Rockstar Games. A ambientação é usada apenas como tema, com autorização do professor da disciplina.
+>
+> A VCIU, o PalmNet, o mascote Deco, o escudo, o mapa ilustrado de Leonida, o letreiro neon "Vice City" e todos os textos são criação própria. O projeto não inclui arquivos, capturas de tela, fontes ou logotipos extraídos dos jogos.
 
 ---
 
@@ -593,16 +595,20 @@ Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`
 
 O sistema tem duas partes. O **site público da VCIU** (home, programas, campi, notícias e athletics) é ambientação: conteúdo estático com o humor de Vice City e as regiões de Leonida, sem regras de negócio. O **PalmNet** é o portal acadêmico com login, onde ficam os requisitos do trabalho. A VCIU o lançou em 2005 e fez o último redesign em 2012: o visual é de 2012, mas o funcionamento é atual.
 
+Na home ficam o cartão-postal "Greetings from Vice City", com o letreiro neon, e o mapa ilustrado de Leonida com os seis campi: cada pin é um botão que mostra o campus. O mapa completo está em `/campuses`.
+
 | Tela | Captura |
 | :---: | :---: |
-| **Home pública** | **Login** |
-| <img src="docs/screenshots/home.jpg" alt="Home da VCIU" width="420px"> | <img src="docs/screenshots/login.jpg" alt="Tela de login" width="420px"> |
+| **Home pública** | **Campi: mapa de Leonida** |
+| <img src="docs/screenshots/home.jpg" alt="Home da VCIU" width="420px"> | <img src="docs/screenshots/campuses.jpg" alt="Página de campi com o mapa de Leonida" width="420px"> |
+| **Login** | **Site público: Athletics** |
+| <img src="docs/screenshots/login.jpg" alt="Tela de login" width="420px"> | <img src="docs/screenshots/athletics.jpg" alt="Página de Athletics" width="420px"> |
 | **Aluno: matrícula 4 + 2** | **Aluno no celular** |
 | <img src="docs/screenshots/student.jpg" alt="Matrícula do aluno" width="420px"> | <img src="docs/screenshots/student-mobile.jpg" alt="Matrícula no celular" width="200px"> |
 | **Secretaria: semestre, currículo e encerramento** | **Secretaria: cadastros** |
 | <img src="docs/screenshots/secretary.jpg" alt="Tela de semestres da secretaria" width="420px"> | <img src="docs/screenshots/records.jpg" alt="Cadastros da secretaria" width="420px"> |
-| **Professor: disciplinas e lista de alunos** | **Site público: Athletics** |
-| <img src="docs/screenshots/professor.jpg" alt="Tela do professor" width="420px"> | <img src="docs/screenshots/athletics.jpg" alt="Página de Athletics" width="420px"> |
+| **Professor: disciplinas e lista de alunos** | |
+| <img src="docs/screenshots/professor.jpg" alt="Tela do professor" width="420px"> | |
 
 ---
 
@@ -681,4 +687,4 @@ Todos os cenários abaixo foram verificados:
 
 ## 📄 Licença
 
-Projeto acadêmico desenvolvido para a disciplina DIAW — PUC Minas.
+Projeto acadêmico, sem fins comerciais, desenvolvido para a disciplina DIAW — PUC Minas. Vice City, Leonida e *Grand Theft Auto* pertencem aos seus respectivos donos; veja o aviso em [Sobre o Projeto](#-sobre-o-projeto).

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 330" role="img" aria-label="Deco the Flamingo">
+  <!-- Deco the Flamingo, VCIU mascot. Original vector drawing based on docs/design/references/identity-panel.png. -->
+  <defs>
+    <linearGradient id="deco-pink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9a3ad"/>
+      <stop offset="1" stop-color="#ef7d8f"/>
+    </linearGradient>
+    <linearGradient id="deco-navy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22405f"/>
+      <stop offset="1" stop-color="#152a40"/>
+    </linearGradient>
+    <linearGradient id="deco-lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2d6f7a"/>
+      <stop offset=".45" stop-color="#0e1a22"/>
+      <stop offset="1" stop-color="#05090c"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="122" cy="320" rx="46" ry="5" fill="#152a40" opacity=".14"/>
+
+  <!-- tail and back feathers -->
+  <g fill="url(#deco-pink)" stroke="#c95468" stroke-width="2" stroke-linejoin="round">
+    <path d="M100 158 C 70 134, 34 138, 20 160 C 30 174, 62 180, 88 190 Z"/>
+    <path d="M88 178 C 54 168, 22 182, 12 208 C 34 216, 62 212, 80 210 Z"/>
+    <path d="M82 198 C 50 204, 26 226, 24 250 C 48 250, 68 236, 82 226 Z"/>
+    <path d="M88 216 C 64 232, 52 254, 58 274 C 76 266, 90 250, 98 238 Z"/>
+    <path d="M60 160 C 70 166, 80 172, 90 180 M50 196 C 62 196, 72 200, 82 204 M50 232 C 60 224, 70 218, 82 214" fill="none" stroke="#fbc1c8" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- legs: one standing, one folded into a "4" -->
+  <g fill="none" stroke="#e46f84" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M118 248 L 120 284 L 118 314"/>
+    <path d="M134 246 L 160 280 L 126 292"/>
+  </g>
+  <g fill="none" stroke="#c95468" stroke-width="2">
+    <circle cx="120" cy="284" r="5" fill="#e46f84"/>
+    <circle cx="160" cy="280" r="5" fill="#e46f84"/>
+  </g>
+  <path d="M98 318 C 104 312, 112 312, 118 314 C 126 312, 136 313, 142 318 Z" fill="#e46f84" stroke="#c95468" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M126 292 C 120 290, 114 293, 112 298 C 118 297, 122 297, 126 299 Z" fill="#e46f84" stroke="#c95468" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- sweater -->
+  <path d="M104 156 C 82 164, 68 188, 70 214 C 72 242, 96 258, 126 258 C 160 258, 184 240, 184 210 C 184 182, 172 160, 152 152 Z" fill="url(#deco-navy)" stroke="#0b1826" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M78 238 C 96 256, 160 260, 180 232" fill="none" stroke="#2c4d70" stroke-width="7" stroke-linecap="round"/>
+  <path d="M84 244 L 86 236 M96 250 L 97 242 M108 253 L 109 245 M120 255 L 120 247 M132 255 L 132 247 M144 254 L 143 246 M156 251 L 155 243 M168 245 L 166 238" stroke="#152a40" stroke-width="1.5"/>
+
+  <!-- neck -->
+  <path d="M150 162 C 174 130, 112 114, 118 72 C 121 52, 134 40, 150 38" fill="none" stroke="#c95468" stroke-width="20" stroke-linecap="round"/>
+  <path d="M150 162 C 174 130, 112 114, 118 72 C 121 52, 134 40, 150 38" fill="none" stroke="url(#deco-pink)" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- V-neck trim -->
+  <path d="M134 154 L 150 180 L 166 150" fill="none" stroke="#f4f0e7" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <text x="124" y="222" text-anchor="middle" font-family="Rockwell, 'Roboto Slab', Georgia, serif" font-weight="700" font-size="27" letter-spacing="1" fill="#f4f0e7">VCIU</text>
+
+  <!-- sleeve and wing tip -->
+  <path d="M172 178 C 186 192, 192 212, 188 236 L 170 238 C 170 218, 166 200, 158 188 Z" fill="url(#deco-navy)" stroke="#0b1826" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M170 232 L 189 230 L 188 240 L 170 242 Z" fill="#2c4d70" stroke="#0b1826" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M172 242 C 170 252, 176 260, 184 262 C 186 254, 188 248, 186 241 Z" fill="url(#deco-pink)" stroke="#c95468" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- head -->
+  <ellipse cx="150" cy="42" rx="26" ry="21" fill="#f9a3ad" stroke="#c95468" stroke-width="2"/>
+
+  <!-- beak -->
+  <path d="M168 28 C 194 26, 210 42, 214 64 C 216 74, 208 82, 200 78 C 197 66, 188 56, 170 54 Z" fill="#f8d3cc" stroke="#c95468" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M208 50 C 214 58, 217 70, 211 79 C 206 82, 200 80, 199 74 C 204 66, 207 58, 208 50 Z" fill="#1a1d22"/>
+  <path d="M174 41 C 188 41, 199 48, 206 58" fill="none" stroke="#c95468" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- sunglasses -->
+  <path d="M126 30 L 140 29" stroke="#0e1418" stroke-width="4" stroke-linecap="round"/>
+  <path d="M136 26 H 174 L 171 40 Q 169 48, 160 48 H 148 Q 139 48, 138 40 Z" fill="url(#deco-lens)" stroke="#05090c" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M146 30 L 152 30 M144 34 L 148 34" stroke="#bfeeea" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+</svg>

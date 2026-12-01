@@ -1,4 +1,4 @@
-import deco from '../assets/deco-flamingo.png'
+import deco from '../assets/deco-flamingo.svg'
 import { PageHeader } from '../components/PageHeader.jsx'
 import { PublicLayout } from '../components/PublicLayout.jsx'
 import { SCHEDULE, STANDINGS, TEAMS } from '../content/athletics.js'

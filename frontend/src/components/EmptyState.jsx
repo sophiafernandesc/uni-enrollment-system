@@ -1,4 +1,4 @@
-import deco from '../assets/deco-flamingo.png'
+import deco from '../assets/deco-flamingo.svg'
 
 /** Deco the Flamingo keeps empty screens company. Never used for errors. */
 export function EmptyState({ title, children }) {

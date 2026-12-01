@@ -1,15 +1,21 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import campus from '../assets/campus.jpg'
-import deco from '../assets/deco-flamingo.png'
+import deco from '../assets/deco-flamingo.svg'
 import { Ads } from '../components/Ads.jsx'
 import { CampusCard } from '../components/CampusCard.jsx'
+import { LeonidaMap } from '../components/LeonidaMap.jsx'
 import { NewsList } from '../components/NewsList.jsx'
+import { Postcard } from '../components/Postcard.jsx'
 import { PublicLayout } from '../components/PublicLayout.jsx'
 import { WeatherWidget } from '../components/WeatherWidget.jsx'
 import { CAMPUSES } from '../content/campuses.js'
 import { latestNews } from '../content/news.js'
 
 export function HomePage() {
+  const [selected, setSelected] = useState('ocean-beach')
+  const selectedCampus = CAMPUSES.find((c) => c.slug === selected)
+
   return (
     <PublicLayout>
       <section className="hero" style={{ backgroundImage: `url(${campus})` }}>
@@ -33,6 +39,10 @@ export function HomePage() {
         <Link to="/athletics"><b>Go Flamingos</b><span>Swamp Bowl · Sat, Dec 5</span></Link>
       </div>
 
+      <div className="wrap">
+        <Postcard />
+      </div>
+
       <div className="wrap home-body">
         <div className="col">
           <section className="panel">
@@ -44,8 +54,12 @@ export function HomePage() {
 
           <section className="panel">
             <h2 className="coral">Six campuses across Leonida <Link className="panel-link" to="/campuses">Campus guide ›</Link></h2>
-            <div className="panel-body campus-grid compact">
-              {CAMPUSES.map((c) => <CampusCard key={c.slug} campus={c} compact />)}
+            <div className="panel-body map-split">
+              <LeonidaMap selected={selected} onSelect={setSelected} />
+              <div className="map-detail">
+                <CampusCard campus={selectedCampus} />
+                <p className="muted">Pick a pin to see the other campuses.</p>
+              </div>
             </div>
           </section>
 

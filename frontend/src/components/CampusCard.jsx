@@ -1,6 +1,6 @@
-export function CampusCard({ campus, compact = false }) {
+export function CampusCard({ campus, selected = false }) {
   return (
-    <article className={`campus-card ${campus.tone}`}>
+    <article id={`campus-${campus.slug}`} className={`campus-card ${campus.tone} ${selected ? 'selected' : ''}`}>
       <header>
         <span>{campus.region}</span>
         <h3>{campus.name}</h3>
@@ -8,7 +8,7 @@ export function CampusCard({ campus, compact = false }) {
       <div className="campus-body">
         <p className="campus-kind">{campus.kind}</p>
         <p>{campus.text}</p>
-        {!compact && <p className="muted campus-address">{campus.address}</p>}
+        <p className="muted campus-address">{campus.address}</p>
       </div>
     </article>
   )

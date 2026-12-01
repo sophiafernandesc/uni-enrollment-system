@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import deco from '../assets/deco-flamingo.png'
+import deco from '../assets/deco-flamingo.svg'
 import { HOME_BY_ROLE, useAuth } from '../auth/useAuth.js'
 import { Notice } from '../components/Notice.jsx'
 import { PublicLayout } from '../components/PublicLayout.jsx'

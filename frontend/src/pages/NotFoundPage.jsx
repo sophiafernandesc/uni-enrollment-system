@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import deco from '../assets/deco-flamingo.png'
+import deco from '../assets/deco-flamingo.svg'
 import { PublicLayout } from '../components/PublicLayout.jsx'
 
 export function NotFoundPage() {

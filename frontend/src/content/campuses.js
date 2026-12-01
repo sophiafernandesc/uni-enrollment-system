@@ -1,7 +1,11 @@
-/** VCIU's locations across Leonida. `tone` picks the card color in global.css. */
+/**
+ * VCIU's locations across Leonida. `tone` picks the card color in global.css;
+ * `pin` is the position on LeonidaMap (viewBox 640 × 520).
+ */
 export const CAMPUSES = [
   {
     slug: 'ocean-beach',
+    pin: { x: 570, y: 338 },
     name: 'Ocean Beach',
     kind: 'Main campus',
     region: 'Vice City',
@@ -11,6 +15,7 @@ export const CAMPUSES = [
   },
   {
     slug: 'little-havana',
+    pin: { x: 530, y: 364 },
     name: 'Little Havana Language Center',
     kind: 'Language center',
     region: 'Vice City',
@@ -20,6 +25,7 @@ export const CAMPUSES = [
   },
   {
     slug: 'leonida-keys',
+    pin: { x: 433, y: 494 },
     name: 'Leonida Keys Marine Station',
     kind: 'Research station',
     region: 'Leonida Keys',
@@ -29,6 +35,7 @@ export const CAMPUSES = [
   },
   {
     slug: 'grassrivers',
+    pin: { x: 474, y: 404 },
     name: 'Grassrivers Field Station',
     kind: 'Field station',
     region: 'Grassrivers',
@@ -38,6 +45,7 @@ export const CAMPUSES = [
   },
   {
     slug: 'port-gellhorn',
+    pin: { x: 176, y: 128 },
     name: 'Port Gellhorn Extension Center',
     kind: 'Evening programs',
     region: 'Port Gellhorn',
@@ -47,6 +55,7 @@ export const CAMPUSES = [
   },
   {
     slug: 'mount-kalaga',
+    pin: { x: 318, y: 74 },
     name: 'Mount Kalaga Outdoor Center',
     kind: 'Retreats',
     region: 'Mount Kalaga',
