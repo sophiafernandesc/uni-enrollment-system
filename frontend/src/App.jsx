@@ -4,6 +4,7 @@ import { HOME_BY_ROLE, useAuth } from './auth/useAuth.js'
 import { PortalLayout } from './components/PortalLayout.jsx'
 import { ScrollToTop } from './components/ScrollToTop.jsx'
 import { AthleticsPage } from './pages/AthleticsPage.jsx'
+import { CalendarPage } from './pages/CalendarPage.jsx'
 import { CampusesPage } from './pages/CampusesPage.jsx'
 import { HomePage } from './pages/HomePage.jsx'
 import { LoginPage } from './pages/LoginPage.jsx'
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="/campuses" element={<CampusesPage />} />
         <Route path="/news" element={<NewsPage />} />
         <Route path="/news/:slug" element={<NewsArticlePage />} />
+        <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/athletics" element={<AthleticsPage />} />
         <Route path="/login" element={session ? <Navigate to={HOME_BY_ROLE[session.role]} replace /> : <LoginPage />} />
         <Route path="/student" element={portal('STUDENT', <RegistrationPage />)} />

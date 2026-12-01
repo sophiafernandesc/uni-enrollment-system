@@ -46,7 +46,7 @@ export const ENROLLMENT_STATUS = {
 }
 
 /** Calendar dates ("2026-12-05") without a time zone shift. */
-function parseDay(isoDate) {
+export function parseDay(isoDate) {
   const [y, m, d] = isoDate.split('-').map(Number)
   return new Date(y, m - 1, d)
 }
@@ -61,4 +61,10 @@ export function formatDay(isoDate) {
 export function dayParts(isoDate) {
   const date = parseDay(isoDate)
   return { month: date.toLocaleString('en-US', { month: 'short' }), day: date.getDate() }
+}
+
+/** Today as a calendar date ("2026-12-01"), in the visitor's time zone. */
+export function todayIso(now = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }

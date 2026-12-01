@@ -9,6 +9,7 @@ const MENU = [
   { to: '/programs', label: 'Programs' },
   { to: '/campuses', label: 'Campuses' },
   { to: '/news', label: 'News' },
+  { to: '/calendar', label: 'Calendar' },
   { to: '/athletics', label: 'Athletics' },
 ]
 
@@ -53,6 +54,7 @@ export function PublicLayout({ children }) {
           <div>
             <h2>Students</h2>
             <Link to="/login">PalmNet sign in</Link>
+            <Link to="/calendar">Academic calendar</Link>
             <Link to="/news/spring-2027-registration">Spring 2027 registration</Link>
             <Link to="/news/hurricane-plan">Hurricane plan</Link>
           </div>
