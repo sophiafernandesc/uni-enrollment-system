@@ -595,7 +595,7 @@ Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`
 
 O sistema tem duas partes. O **site público da VCIU** (home, programas, campi, notícias e athletics) é ambientação: conteúdo estático com o humor de Vice City e as regiões de Leonida, sem regras de negócio. O **PalmNet** é o portal acadêmico com login, onde ficam os requisitos do trabalho. A VCIU o lançou em 2005 e fez o último redesign em 2012: o visual é de 2012, mas o funcionamento é atual.
 
-Na home ficam o cartão-postal "Greetings from Vice City", com o letreiro neon, e o mapa ilustrado de Leonida com os seis campi: cada pin é um botão que mostra o campus. O mapa completo está em `/campuses`.
+Na home ficam o cartão-postal "Greetings from Vice City", com o letreiro neon, e o mapa ilustrado de Leonida com os seis campi: cada pin é um botão que mostra o campus. O mapa completo está em `/campuses`, onde cada campus aparece com especialização, ilustração e descrição. Em Athletics, a faixa do Swamp Bowl usa a flâmula dos Flamingos, e o Deco veste a jaqueta varsity da VCIU.
 
 | Tela | Captura |
 | :---: | :---: |

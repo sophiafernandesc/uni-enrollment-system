@@ -39,24 +39,27 @@
   <path d="M98 318 C 104 312, 112 312, 118 314 C 126 312, 136 313, 142 318 Z" fill="#e46f84" stroke="#c95468" stroke-width="2" stroke-linejoin="round"/>
   <path d="M126 292 C 120 290, 114 293, 112 298 C 118 297, 122 297, 126 299 Z" fill="#e46f84" stroke="#c95468" stroke-width="2" stroke-linejoin="round"/>
 
-  <!-- sweater -->
+  <!-- varsity jacket: navy body, cream sleeve, coral and cream rib trim -->
   <path d="M104 156 C 82 164, 68 188, 70 214 C 72 242, 96 258, 126 258 C 160 258, 184 240, 184 210 C 184 182, 172 160, 152 152 Z" fill="url(#deco-navy)" stroke="#0b1826" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M78 238 C 96 256, 160 260, 180 232" fill="none" stroke="#2c4d70" stroke-width="7" stroke-linecap="round"/>
-  <path d="M84 244 L 86 236 M96 250 L 97 242 M108 253 L 109 245 M120 255 L 120 247 M132 255 L 132 247 M144 254 L 143 246 M156 251 L 155 243 M168 245 L 166 238" stroke="#152a40" stroke-width="1.5"/>
+  <path d="M77 237 C 95 256, 160 260, 181 231" fill="none" stroke="#f17e75" stroke-width="11" stroke-linecap="round"/>
+  <path d="M77 237 C 95 256, 160 260, 181 231" fill="none" stroke="#f4f0e7" stroke-width="3" stroke-linecap="round"/>
 
   <!-- neck -->
   <path d="M150 162 C 174 130, 112 114, 118 72 C 121 52, 134 40, 150 38" fill="none" stroke="#c95468" stroke-width="20" stroke-linecap="round"/>
   <path d="M150 162 C 174 130, 112 114, 118 72 C 121 52, 134 40, 150 38" fill="none" stroke="url(#deco-pink)" stroke-width="16" stroke-linecap="round"/>
 
-  <!-- V-neck trim -->
-  <path d="M134 154 L 150 180 L 166 150" fill="none" stroke="#f4f0e7" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- rib collar -->
+  <path d="M130 153 C 138 169, 162 169, 170 148" fill="none" stroke="#f17e75" stroke-width="9" stroke-linecap="round"/>
+  <path d="M130 153 C 138 169, 162 169, 170 148" fill="none" stroke="#f4f0e7" stroke-width="2.5" stroke-linecap="round"/>
 
-  <text x="124" y="222" text-anchor="middle" font-family="Rockwell, 'Roboto Slab', Georgia, serif" font-weight="700" font-size="27" letter-spacing="1" fill="#f4f0e7">VCIU</text>
+  <!-- chenille letters -->
+  <text x="124" y="224" text-anchor="middle" font-family="Rockwell, 'Roboto Slab', Georgia, serif" font-weight="700" font-size="28" letter-spacing="1" fill="#f17e75" stroke="#f4f0e7" stroke-width="3" stroke-linejoin="round" paint-order="stroke">VCIU</text>
 
-  <!-- sleeve and wing tip -->
-  <path d="M172 178 C 186 192, 192 212, 188 236 L 170 238 C 170 218, 166 200, 158 188 Z" fill="url(#deco-navy)" stroke="#0b1826" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M170 232 L 189 230 L 188 240 L 170 242 Z" fill="#2c4d70" stroke="#0b1826" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M172 242 C 170 252, 176 260, 184 262 C 186 254, 188 248, 186 241 Z" fill="url(#deco-pink)" stroke="#c95468" stroke-width="2" stroke-linejoin="round"/>
+  <!-- cream sleeve, striped cuff and wing tip -->
+  <path d="M172 176 C 188 190, 194 212, 190 236 L 170 238 C 170 218, 166 200, 156 188 Z" fill="#f4ede0" stroke="#a8977a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M170 231 L 190 229 L 189 242 L 170 244 Z" fill="#f17e75" stroke="#b84c45" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M170 237.5 L 189.5 235.5" stroke="#f4f0e7" stroke-width="2.5"/>
+  <path d="M172 244 C 170 254, 176 262, 184 264 C 186 256, 188 250, 186 243 Z" fill="url(#deco-pink)" stroke="#c95468" stroke-width="2" stroke-linejoin="round"/>
 
   <!-- head -->
   <ellipse cx="150" cy="42" rx="26" ry="21" fill="#f9a3ad" stroke="#c95468" stroke-width="2"/>

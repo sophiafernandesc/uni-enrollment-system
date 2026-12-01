@@ -1,10 +1,13 @@
 import deco from '../assets/deco-flamingo.svg'
 import { PageHeader } from '../components/PageHeader.jsx'
+import { Pennant } from '../components/Pennant.jsx'
 import { PublicLayout } from '../components/PublicLayout.jsx'
 import { SCHEDULE, STANDINGS, TEAMS } from '../content/athletics.js'
 import { formatDay } from '../utils/format.js'
 
 export function AthleticsPage() {
+  const swampBowl = SCHEDULE.find((game) => game.note?.includes('Swamp Bowl'))
+
   return (
     <PublicLayout>
       <PageHeader title="Go Flamingos!" kicker="VCIU Athletics · Sun Coast Conference" crumbs={[{ label: 'Athletics' }]}>
@@ -12,6 +15,17 @@ export function AthleticsPage() {
       </PageHeader>
       <div className="wrap home-body">
         <div className="col">
+          <section className="gameday" aria-labelledby="gameday-title">
+            <Pennant className="gameday-pennant" />
+            <div className="gameday-text">
+              <p className="kicker">Game day · {formatDay(swampBowl.date)} · {swampBowl.place}</p>
+              <h2 id="gameday-title">The 37th Swamp Bowl</h2>
+              <p className="gameday-vs">Flamingos <span>vs.</span> {swampBowl.opponent}</p>
+              <p>Homecoming week. Wear pink. Do not feed the opposing mascot.</p>
+            </div>
+            <div className="gameday-series"><b>18–18</b><span>All-time series</span></div>
+          </section>
+
           <section className="panel">
             <h2 className="pink">Upcoming games</h2>
             <div className="panel-body flush table-wrap">
@@ -57,7 +71,7 @@ export function AthleticsPage() {
             <h2 className="pink">Meet Deco</h2>
             <div className="panel-body deco-bio">
               <img src={deco} alt="Deco the Flamingo standing on one leg" />
-              <p>Deco has stood on one leg outside Deco Hall since 1987. Favorite class: Business Ethics (elective). Hobbies: networking, standing very still and being pink on purpose.</p>
+              <p>Deco has stood on one leg outside Deco Hall since 1987. Favorite class: Business Ethics (elective). Wears the VCIU varsity jacket all year, including August. Hobbies: networking, standing very still and being pink on purpose.</p>
             </div>
           </section>
           <section className="panel">

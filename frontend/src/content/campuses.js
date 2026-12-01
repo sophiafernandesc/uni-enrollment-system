@@ -1,5 +1,5 @@
 /**
- * VCIU's locations across Leonida. `tone` picks the card color in global.css;
+ * VCIU's locations across Leonida. `focus` lists what is taught there; `tone` picks the card color in global.css;
  * `pin` is the position on LeonidaMap (viewBox 640 × 520).
  */
 export const CAMPUSES = [
@@ -10,6 +10,7 @@ export const CAMPUSES = [
     kind: 'Main campus',
     region: 'Vice City',
     address: '1200 Ocean Drive, Vice City',
+    focus: 'Business · Communication · Technology',
     tone: 'coral',
     text: 'Art Deco classrooms, a sea breeze in every hallway and a parking situation we do not talk about. Home of Deco Hall, the Registrar and Deco himself.',
   },
@@ -20,6 +21,7 @@ export const CAMPUSES = [
     kind: 'Language center',
     region: 'Vice City',
     address: '88 Calle Ocho, Vice City',
+    focus: 'Languages · International Relations',
     tone: 'gold',
     text: 'Spanish immersion with the best cafecito on any campus in Leonida. Portuguese and French on the second floor, dominoes on the patio.',
   },
@@ -30,6 +32,7 @@ export const CAMPUSES = [
     kind: 'Research station',
     region: 'Leonida Keys',
     address: 'Mile Marker 61, Leonida Keys',
+    focus: 'Marine science · Trade logistics',
     tone: 'teal',
     text: 'Marine science and trade logistics taught forty feet from the water. Flip-flops are tolerated, not encouraged.',
   },
@@ -40,6 +43,7 @@ export const CAMPUSES = [
     kind: 'Field station',
     region: 'Grassrivers',
     address: 'End of the paved road, Grassrivers',
+    focus: 'Wetland ecology · Field research',
     tone: 'green',
     text: 'Wetland ecology on an airboat. Students complete Alligator Awareness 101 before their first field trip. This is not negotiable.',
   },
@@ -50,6 +54,7 @@ export const CAMPUSES = [
     kind: 'Evening programs',
     region: 'Port Gellhorn',
     address: '400 Dock Street, Port Gellhorn',
+    focus: 'Evening business programs',
     tone: 'rust',
     text: 'Evening business courses for working adults. Open until 10 p.m. The vending machine gives up around 9.',
   },
@@ -60,6 +65,7 @@ export const CAMPUSES = [
     kind: 'Retreats',
     region: 'Mount Kalaga',
     address: 'Trailhead 3, Mount Kalaga National Park',
+    focus: 'Leadership retreats · Outdoor Club',
     tone: 'purple',
     text: 'Leadership retreats and the Outdoor Club’s annual hike. Bring water. Then bring more water.',
   },

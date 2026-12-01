@@ -1,13 +1,14 @@
 import { NavLink } from 'react-router'
 import { useAuth } from '../auth/useAuth.js'
+import { Icon } from './Icon.jsx'
 import { Logo } from './Logo.jsx'
 
 const MENU = {
-  STUDENT: [{ to: '/student', label: 'Registration' }],
-  PROFESSOR: [{ to: '/professor', label: 'My courses' }],
+  STUDENT: [{ to: '/student', label: 'Registration', icon: 'book' }],
+  PROFESSOR: [{ to: '/professor', label: 'My courses', icon: 'users' }],
   SECRETARY: [
-    { to: '/secretary', label: 'Semesters' },
-    { to: '/secretary/records', label: 'Academic records' },
+    { to: '/secretary', label: 'Semesters', icon: 'calendar' },
+    { to: '/secretary/records', label: 'Academic records', icon: 'folder' },
   ],
 }
 
@@ -23,7 +24,7 @@ export function PortalLayout({ children }) {
         <div className="portal-user">
           <span className="muted">PalmNet Portal</span>
           <b>{session.name}</b>
-          <button className="btn plain sm" type="button" onClick={logout}>Sign out</button>
+          <button className="btn plain sm" type="button" onClick={logout}><Icon name="logout" />Sign out</button>
         </div>
       </header>
       <div className="portal-main">
@@ -33,9 +34,9 @@ export function PortalLayout({ children }) {
             <span>{ROLE_LABEL[session.role]}</span>
           </div>
           {MENU[session.role].map((item) => (
-            <NavLink key={item.to} to={item.to} end>{item.label}</NavLink>
+            <NavLink key={item.to} to={item.to} end><Icon name={item.icon} />{item.label}</NavLink>
           ))}
-          <NavLink to="/">Public website</NavLink>
+          <NavLink to="/"><Icon name="home" />Public website</NavLink>
         </nav>
         <main className="content">{children}</main>
       </div>
