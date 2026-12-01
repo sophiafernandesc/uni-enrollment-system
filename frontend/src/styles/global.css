@@ -364,7 +364,7 @@ table.grid tr.selected td { background: #fff8f0; }
 .postcard-palm.right { right: -14px; transform: scaleX(-1); height: 78%; }
 .postcard-greet { position: relative; z-index: 2; margin: 0; font: italic 400 1.15rem/1 var(--f-serif); color: #ffd2a8; }
 .neon-sign { position: relative; z-index: 2; margin: 0; display: grid; justify-items: center; }
-.neon-script { padding: 0 .25em .1em; font: 400 clamp(3.2rem, 8vw, 5rem)/1.1 'Yellowtail', var(--f-serif); color: #ffe6f3; transform: rotate(-6deg); text-shadow: 0 0 2px #fff, 0 0 8px #ff6fb5, 0 0 18px #ff2d95, 0 0 34px #ff2d95, 0 0 64px rgba(255, 45, 149, .55); }
+.neon-script { padding: .05em .3em .15em; font: 400 clamp(3.4rem, 8.5vw, 5.4rem)/1.1 'Yellowtail', var(--f-serif); color: #ff6cc0; transform: rotate(-12deg); text-shadow: 0 0 1px #ffe3f2, 0 0 2px #ffb3dc, 0 0 6px #ff7cc4, 0 0 14px #ff1f8f, 0 0 30px #ff1f8f, 0 0 58px rgba(214, 0, 120, .65); }
 .neon-sub { margin-top: 4px; font: 500 .78rem/1 var(--f-display); letter-spacing: .5em; text-transform: uppercase; color: #dcfffb; text-shadow: 0 0 6px #36e0d6, 0 0 14px #36a6a0; }
 @media (prefers-reduced-motion: no-preference) {
   .neon-script { animation: neon-flicker 8s infinite; }
