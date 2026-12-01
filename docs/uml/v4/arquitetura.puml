@@ -70,8 +70,11 @@ package "controller (REST /api)" as CTRL {
   }
   class SecretaryController {
     + listPrograms() / createProgram(request : ProgramRequest) / deleteProgram(id : String)
+    + updateProgram(programId : String, request : ProgramRequest) : Program
     + listCourses() / createCourse(request : CourseRequest) / deleteCourse(id : String)
+    + updateCourse(courseId : String, request : CourseRequest) : Course
     + listPeople(role : Role) / createPerson(request : PersonRequest) / deletePerson(id : String)
+    + updatePerson(userId : String, request : PersonUpdateRequest) : User
     + listSemesters() : List<Semester>
     + createSemester(request : SemesterRequest) : Semester
     + listOfferings(semesterId : String) : List<OfferingView>
@@ -113,12 +116,15 @@ package "service" {
   }
   class AcademicRecordsService {
     + createPerson(request : PersonRequest) : User
+    + updatePerson(userId : String, request : PersonUpdateRequest) : User
     + deletePerson(userId : String) : void
     + listByRole(role : Role) : List<User>
     + createProgram(request : ProgramRequest) : Program
+    + updateProgram(programId : String, request : ProgramRequest) : Program
     + deleteProgram(programId : String) : void
     + listPrograms() : List<Program>
     + createCourse(request : CourseRequest) : Course
+    + updateCourse(courseId : String, request : CourseRequest) : Course
     + deleteCourse(courseId : String) : void
     + listCourses() : List<Course>
   }
@@ -204,6 +210,14 @@ package "dto" {
     name : String
     username : String
     password : String {min 8}
+    registrationNumber : String
+    programId : String
+    department : String
+  }
+  class PersonUpdateRequest <<record>> {
+    name : String
+    username : String
+    password : String {min 8, opcional}
     registrationNumber : String
     programId : String
     department : String

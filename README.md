@@ -99,7 +99,7 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje, a secre
 - 🎓 **Matrícula 4 + 2:** escolha de 4 disciplinas de 1ª opção e até 2 alternativas, dentro do período de matrículas.
 - ❌ **Cancelamento:** cancelamento de matrícula durante o período, liberando a vaga.
 - 👩‍🏫 **Lista de alunos:** professores consultam os alunos matriculados nas suas disciplinas.
-- 🗂️ **Gestão acadêmica:** a secretaria mantém cursos, disciplinas, professores e alunos e gera o currículo do semestre.
+- 🗂️ **Gestão acadêmica:** a secretaria cadastra, edita e remove cursos, disciplinas, professores e alunos (inclusive redefinindo a senha) e gera o currículo do semestre.
 - 📅 **Períodos de matrícula:** abertura e encerramento pela secretaria, com ativação ou cancelamento automático das disciplinas.
 - 💵 **Integração com cobranças:** notificação ao sistema de cobranças quando o aluno confirma a matrícula.
 
@@ -439,9 +439,9 @@ A API não guarda sessão (stateless). Os controllers obtêm o id do usuário pe
 | `DELETE` | `/api/student/registration/enrollments/{offeringId}` | Aluno | UC04 |
 | `GET` | `/api/professor/offerings` | Professor | UC06 |
 | `GET` | `/api/professor/offerings/{offeringId}/students` | Professor | UC06 |
-| `GET` `POST` | `/api/secretary/programs` · `DELETE /{programId}` | Secretaria | UC08 |
-| `GET` `POST` | `/api/secretary/courses` · `DELETE /{courseId}` | Secretaria | UC09 |
-| `GET` `POST` | `/api/secretary/people?role=STUDENT\|PROFESSOR` · `DELETE /{userId}` | Secretaria | UC10, UC11 |
+| `GET` `POST` | `/api/secretary/programs` · `PUT` `DELETE /{programId}` | Secretaria | UC08 |
+| `GET` `POST` | `/api/secretary/courses` · `PUT` `DELETE /{courseId}` | Secretaria | UC09 |
+| `GET` `POST` | `/api/secretary/people?role=STUDENT\|PROFESSOR` · `PUT` `DELETE /{userId}` | Secretaria | UC10, UC11 |
 | `GET` `POST` | `/api/secretary/semesters` | Secretaria | UC07 |
 | `GET` `POST` | `/api/secretary/semesters/{semesterId}/offerings` | Secretaria | UC07 |
 | `PUT` | `/api/secretary/semesters/{semesterId}/registration-period` | Secretaria | UC12 |
@@ -456,7 +456,7 @@ Erros seguem o formato RFC 9457 (`application/problem+json`), com a mensagem em 
 | v1 | 1 e 2 | [Casos de uso](docs/uml/v1/casos-de-uso.svg) · [Classes](docs/uml/v1/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v1/arquitetura.svg) | Modelo de análise e projeto estrutural. |
 | v2 | 3 | [Classes](docs/uml/v2/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v2/arquitetura.svg) | Login com JWT: `TokenService`, `InvalidCredentialsException`, `GlobalExceptionHandler`, `DataSeeder` e beans de JWT e CORS no `SecurityConfig`. Casos de uso sem alteração. |
 | v3 | 4 | [Classes](docs/uml/v3/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v3/arquitetura.svg) | Serviços implementados. Novos: `NotFoundException`, `CourseOffering.takeSeat()`, `Registration.activeOfferingIds()`, `ClockConfig`, DTOs de cadastro (`CourseRequest`, `ProgramRequest`, `PersonRequest`, `OfferingRequest`) e `OfferingView`. Rotas de listagem da secretaria. Front-end React no diagrama de arquitetura. Revisão de alinhamento com o código: consultas dos repositórios, campos dos DTOs, dependências de `PasswordEncoder`, `Clock` e `findAndModify`, `RequireRole`/`PortalLayout` e "Remember me" no front-end, índices `{unique}` e `Semester` lançando `BusinessRuleException`. Casos de uso sem alteração. |
-| v4 | 4 (ajustes) | [Classes](docs/uml/v4/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v4/arquitetura.svg) | Exclusão segura na secretaria: novas consultas `existsByProfessorId`, `existsByCourseId` (`CourseOfferingRepository`), `existsByStudentId` (`RegistrationRepository`), `existsByProgramId` (`UserRepository`) e `findByCourseIds` (`ProgramRepository`); `AcademicRecordsService` passa a depender de `CourseOfferingRepository` e `RegistrationRepository`. Nota de prioridade das alternativas em `Registration`. Classes de domínio e casos de uso sem alteração. |
+| v4 | 4 (ajustes) | [Classes](docs/uml/v4/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v4/arquitetura.svg) | Edição de cadastros: `updateProgram`, `updateCourse` e `updatePerson` no `SecretaryController` e no `AcademicRecordsService`, novo DTO `PersonUpdateRequest` (senha opcional). Exclusão segura na secretaria: novas consultas `existsByProfessorId`, `existsByCourseId` (`CourseOfferingRepository`), `existsByStudentId` (`RegistrationRepository`), `existsByProgramId` (`UserRepository`) e `findByCourseIds` (`ProgramRepository`); `AcademicRecordsService` passa a depender de `CourseOfferingRepository` e `RegistrationRepository`. Nota de prioridade das alternativas em `Registration`. Classes de domínio e casos de uso sem alteração. |
 
 ---
 
@@ -566,7 +566,7 @@ Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`
 │   │   ├── /v1                  # Entregas 1 e 2: casos de uso, classes, arquitetura.
 │   │   ├── /v2                  # Entrega 3: classes e arquitetura com autenticação.
 │   │   ├── /v3                  # Entrega 4: classes e arquitetura do protótipo.
-│   │   └── /v4                  # Ajustes após o protótipo (exclusão segura).
+│   │   └── /v4                  # Ajustes após o protótipo (edição e exclusão segura de cadastros).
 │   ├── /screenshots             # 🎥 Capturas de tela do portal.
 │   └── /design                  # 🎨 Identidade visual da VCIU.
 │       ├── /logo                # Escudo em SVG.
@@ -694,11 +694,11 @@ cd backend
 ```
 *Ferramentas: JUnit 5, AssertJ e Spring Boot Test.*
 
-Os testes automatizados (42) cobrem:
+Os testes automatizados (48) cobrem:
 - **Domínio:** limites de 4 + 2, disciplina repetida, prioridade de uma nova alternativa após cancelamento, cancelamento liberando a vaga, confirmação com exatamente 4 primeiras opções, mínimo de 3 e máximo de 60 alunos e o período de matrículas.
 - **Matrícula (`RegistrationService`):** reserva das 4 vagas e uma notificação à cobrança; disciplina lotada devolvendo as vagas já reservadas; matrícula e cancelamento fora do período; segunda matrícula no mesmo semestre; cancelamento liberando vaga e atualizando a cobrança.
 - **Encerramento (`SemesterService`):** mínimo de 3 alunos, alternativa assumindo a vaga de uma 1ª opção cancelada, alternativa descartada quando não é necessária, encerramento duplicado.
-- **Cadastros (`AcademicRecordsService`):** exclusão recusada para aluno com matrícula, professor com disciplina no currículo, conta da secretaria, curso com alunos e disciplina ofertada; disciplina excluída sai dos cursos.
+- **Cadastros (`AcademicRecordsService`):** edição de aluno mantendo a senha quando o campo fica vazio, redefinição de senha do professor, usuário ou código de disciplina já usados por outro registro, conta da secretaria não editável, curso com a lista de disciplinas substituída; exclusão recusada para aluno com matrícula, professor com disciplina no currículo, conta da secretaria, curso com alunos e disciplina ofertada; disciplina excluída sai dos cursos.
 - **Login:** senha correta, senha errada e usuário inexistente com a mesma mensagem.
 - **Segurança (filtro real do Spring Security):** token emitido no login, `401` sem token ou com token adulterado, `403` ao acessar a área de outro perfil.
 
