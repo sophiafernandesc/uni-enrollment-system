@@ -396,24 +396,25 @@ Aplicação **cliente-servidor**: um front-end React (SPA) consome uma API REST 
 - **Última vaga.** A reserva de vaga é um incremento atômico no MongoDB condicionado a `enrolledCount < 60`, para que duas requisições simultâneas não ultrapassem o limite.
 - **Cobrança desacoplada.** O serviço de matrícula depende da interface `BillingNotifier`. A implementação atual (`RecordingBillingNotifier`) grava e registra as notificações; trocar pelo sistema real não muda o restante do código.
 - **Usuários em uma coleção.** Alunos, professores e secretaria herdam de `User` e ficam na coleção `users`, com o papel gravado em cada documento.
+- **Exclusão segura.** A secretaria não exclui o que ainda é usado: professor com disciplina no currículo, aluno com matrícula (a vaga ficaria ocupada), curso com alunos ou disciplina ofertada em um semestre. A disciplina excluída sai também dos cursos que a listavam. Contas da secretaria não são excluídas pela API.
 
 Todas as regras do enunciado estão implementadas e cobertas por testes. A hora atual vem de um `Clock` injetado, para os testes poderem simular "dentro" e "fora" do período de matrículas.
 
 ### Diagrama de Classes
 
 <p align="center">
-  <img src="docs/uml/v3/diagrama-de-classes.svg" alt="Diagrama de Classes do Sistema de Matrículas" width="900px"/>
+  <img src="docs/uml/v4/diagrama-de-classes.svg" alt="Diagrama de Classes do Sistema de Matrículas" width="900px"/>
 </p>
 
-Fonte em PlantUML: [`docs/uml/v3/diagrama-de-classes.puml`](docs/uml/v3/diagrama-de-classes.puml)
+Fonte em PlantUML: [`docs/uml/v4/diagrama-de-classes.puml`](docs/uml/v4/diagrama-de-classes.puml)
 
 ### Diagrama de Arquitetura
 
 <p align="center">
-  <img src="docs/uml/v3/arquitetura.svg" alt="Diagrama de Arquitetura em camadas" width="900px"/>
+  <img src="docs/uml/v4/arquitetura.svg" alt="Diagrama de Arquitetura em camadas" width="900px"/>
 </p>
 
-Fonte em PlantUML: [`docs/uml/v3/arquitetura.puml`](docs/uml/v3/arquitetura.puml)
+Fonte em PlantUML: [`docs/uml/v4/arquitetura.puml`](docs/uml/v4/arquitetura.puml)
 
 ### Autenticação
 
@@ -455,6 +456,7 @@ Erros seguem o formato RFC 9457 (`application/problem+json`), com a mensagem em 
 | v1 | 1 e 2 | [Casos de uso](docs/uml/v1/casos-de-uso.svg) · [Classes](docs/uml/v1/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v1/arquitetura.svg) | Modelo de análise e projeto estrutural. |
 | v2 | 3 | [Classes](docs/uml/v2/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v2/arquitetura.svg) | Login com JWT: `TokenService`, `InvalidCredentialsException`, `GlobalExceptionHandler`, `DataSeeder` e beans de JWT e CORS no `SecurityConfig`. Casos de uso sem alteração. |
 | v3 | 4 | [Classes](docs/uml/v3/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v3/arquitetura.svg) | Serviços implementados. Novos: `NotFoundException`, `CourseOffering.takeSeat()`, `Registration.activeOfferingIds()`, `ClockConfig`, DTOs de cadastro (`CourseRequest`, `ProgramRequest`, `PersonRequest`, `OfferingRequest`) e `OfferingView`. Rotas de listagem da secretaria. Front-end React no diagrama de arquitetura. Revisão de alinhamento com o código: consultas dos repositórios, campos dos DTOs, dependências de `PasswordEncoder`, `Clock` e `findAndModify`, `RequireRole`/`PortalLayout` e "Remember me" no front-end, índices `{unique}` e `Semester` lançando `BusinessRuleException`. Casos de uso sem alteração. |
+| v4 | 4 (ajustes) | [Classes](docs/uml/v4/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v4/arquitetura.svg) | Exclusão segura na secretaria: novas consultas `existsByProfessorId`, `existsByCourseId` (`CourseOfferingRepository`), `existsByStudentId` (`RegistrationRepository`), `existsByProgramId` (`UserRepository`) e `findByCourseIds` (`ProgramRepository`); `AcademicRecordsService` passa a depender de `CourseOfferingRepository` e `RegistrationRepository`. Nota de prioridade das alternativas em `Registration`. Classes de domínio e casos de uso sem alteração. |
 
 ---
 
@@ -563,7 +565,8 @@ Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`
 │   ├── /uml                     # 📐 Modelos UML, uma pasta por versão (.puml + .svg).
 │   │   ├── /v1                  # Entregas 1 e 2: casos de uso, classes, arquitetura.
 │   │   ├── /v2                  # Entrega 3: classes e arquitetura com autenticação.
-│   │   └── /v3                  # Entrega 4: classes e arquitetura do protótipo.
+│   │   ├── /v3                  # Entrega 4: classes e arquitetura do protótipo.
+│   │   └── /v4                  # Ajustes após o protótipo (exclusão segura).
 │   ├── /screenshots             # 🎥 Capturas de tela do portal.
 │   └── /design                  # 🎨 Identidade visual da VCIU.
 │       ├── /logo                # Escudo em SVG.
@@ -691,10 +694,11 @@ cd backend
 ```
 *Ferramentas: JUnit 5, AssertJ e Spring Boot Test.*
 
-Os testes automatizados (33) cobrem:
-- **Domínio:** limites de 4 + 2, disciplina repetida, cancelamento liberando a vaga, confirmação com exatamente 4 primeiras opções, mínimo de 3 e máximo de 60 alunos e o período de matrículas.
+Os testes automatizados (42) cobrem:
+- **Domínio:** limites de 4 + 2, disciplina repetida, prioridade de uma nova alternativa após cancelamento, cancelamento liberando a vaga, confirmação com exatamente 4 primeiras opções, mínimo de 3 e máximo de 60 alunos e o período de matrículas.
 - **Matrícula (`RegistrationService`):** reserva das 4 vagas e uma notificação à cobrança; disciplina lotada devolvendo as vagas já reservadas; matrícula e cancelamento fora do período; segunda matrícula no mesmo semestre; cancelamento liberando vaga e atualizando a cobrança.
 - **Encerramento (`SemesterService`):** mínimo de 3 alunos, alternativa assumindo a vaga de uma 1ª opção cancelada, alternativa descartada quando não é necessária, encerramento duplicado.
+- **Cadastros (`AcademicRecordsService`):** exclusão recusada para aluno com matrícula, professor com disciplina no currículo, conta da secretaria, curso com alunos e disciplina ofertada; disciplina excluída sai dos cursos.
 - **Login:** senha correta, senha errada e usuário inexistente com a mesma mensagem.
 - **Segurança (filtro real do Spring Security):** token emitido no login, `401` sem token ou com token adulterado, `403` ao acessar a área de outro perfil.
 

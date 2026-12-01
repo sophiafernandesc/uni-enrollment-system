@@ -1,0 +1,238 @@
+@startuml diagrama-de-classes
+' Diagrama de Classes — Sistema de Matrículas VCIU (v4, ajustes após o protótipo)
+' Espelha os pacotes model e billing de edu.vciu.enrollment. Serviços e camadas: arquitetura.puml.
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 12
+skinparam titleFontSize 16
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #152A40
+skinparam class {
+  BackgroundColor #FFFDF8
+  BorderColor #152A40
+  HeaderBackgroundColor #F4F0E7
+}
+skinparam package {
+  BackgroundColor #FBF8F2
+  BorderColor #36A6A0
+}
+skinparam note {
+  BackgroundColor #FFF8E6
+  BorderColor #EFCB79
+}
+
+title Vice City International University — Sistema de Matrículas\nDiagrama de Classes (v4)
+
+package "model" {
+  abstract class User {
+    - id : String
+    - name : String
+    - username : String {unique}
+    - passwordHash : String
+    - role : Role
+  }
+
+  class Student {
+    - registrationNumber : String
+    - programId : String
+  }
+
+  class Professor {
+    - department : String
+  }
+
+  class Secretary {
+  }
+
+  enum Role {
+    STUDENT
+    PROFESSOR
+    SECRETARY
+  }
+
+  class Program <<curso>> {
+    - id : String
+    - name : String
+    - credits : int
+    - courseIds : List<String>
+    + addCourse(courseId : String) : void
+    + removeCourse(courseId : String) : void
+  }
+
+  class Course <<disciplina>> {
+    - id : String
+    - code : String {unique}
+    - name : String
+    - credits : int
+  }
+
+  class Semester {
+    - id : String
+    - name : String
+    - registrationPeriod : RegistrationPeriod
+    + definePeriod(start : LocalDateTime, end : LocalDateTime) : void
+    + isRegistrationOpen(now : LocalDateTime) : boolean
+    + closeRegistration() : void
+  }
+
+  class RegistrationPeriod {
+    - start : LocalDateTime
+    - end : LocalDateTime
+    - closed : boolean
+    + isOpen(now : LocalDateTime) : boolean
+    + close() : void
+  }
+
+  class CourseOffering <<disciplina ofertada>> {
+    + {static} MAX_STUDENTS : int = 60
+    + {static} MIN_STUDENTS : int = 3
+    - id : String
+    - semesterId : String
+    - courseId : String
+    - professorId : String
+    - schedule : String
+    - enrolledCount : int
+    - status : OfferingStatus
+    + hasVacancy() : boolean
+    + isFull() : boolean
+    + takeSeat() : void
+    + closeRegistration() : void
+  }
+
+  enum OfferingStatus {
+    OPEN
+    ACTIVE
+    CANCELLED
+  }
+
+  class Registration <<matrícula no semestre>> {
+    + {static} MAX_PRIMARY : int = 4
+    + {static} MAX_ALTERNATE : int = 2
+    - id : String
+    - studentId : String
+    - semesterId : String
+    - enrollments : List<Enrollment>
+    - confirmedAt : LocalDateTime
+    + addEnrollment(offeringId : String, type : EnrollmentType) : Enrollment
+    + cancelEnrollment(offeringId : String) : Enrollment
+    + countActive(type : EnrollmentType) : int
+    + hasActiveEnrollment(offeringId : String) : boolean
+    + activeOfferingIds(type : EnrollmentType) : List<String>
+    + confirm(now : LocalDateTime) : void
+  }
+
+  class Enrollment <<inscrição em disciplina>> {
+    - offeringId : String
+    - type : EnrollmentType
+    - priority : int
+    - status : EnrollmentStatus
+    - enrolledAt : LocalDateTime
+    - cancelledAt : LocalDateTime
+    + isActive() : boolean
+    + cancel(now : LocalDateTime) : void
+    + markCourseCancelled() : void
+    + promote() : void
+    + discard() : void
+  }
+
+  enum EnrollmentType {
+    PRIMARY
+    ALTERNATE
+  }
+
+  enum EnrollmentStatus {
+    ACTIVE
+    CANCELLED
+    COURSE_CANCELLED
+    DISCARDED
+  }
+}
+
+package "exception" {
+  class BusinessRuleException {
+    + BusinessRuleException(message : String)
+  }
+  class InvalidCredentialsException {
+    + InvalidCredentialsException()
+  }
+  class NotFoundException {
+    + NotFoundException(message : String)
+  }
+  class RuntimeException
+  RuntimeException <|-- BusinessRuleException
+  RuntimeException <|-- InvalidCredentialsException
+  RuntimeException <|-- NotFoundException
+}
+
+package "billing" {
+  interface BillingNotifier <<sistema de cobranças>> {
+    + notifyRegistration(notification : BillingNotification) : void
+  }
+
+  class RecordingBillingNotifier {
+    + notifyRegistration(notification : BillingNotification) : void
+  }
+
+  class BillingNotification {
+    - id : String
+    - studentId : String
+    - semesterId : String
+    - offeringIds : List<String>
+    - totalCredits : int
+    - createdAt : LocalDateTime
+  }
+}
+
+
+User <|-- Student
+User <|-- Professor
+User <|-- Secretary
+User --> Role
+
+Program "*" o-- "*" Course : é constituído por >
+Student "*" --> "1" Program : cursa >
+
+Semester *-- "1" RegistrationPeriod
+CourseOffering "*" --> "1" Course : oferta >
+CourseOffering "*" --> "1" Semester : no >
+CourseOffering "*" --> "1" Professor : lecionada por >
+CourseOffering --> OfferingStatus
+
+Registration "*" --> "1" Student : do >
+Registration "*" --> "1" Semester : para >
+Registration *-- "*" Enrollment
+Enrollment "*" --> "1" CourseOffering : em >
+Enrollment --> EnrollmentType
+Enrollment --> EnrollmentStatus
+
+BillingNotifier <|.. RecordingBillingNotifier
+BillingNotifier ..> BillingNotification
+Registration ..> BusinessRuleException : lança >
+Enrollment ..> BusinessRuleException : lança >
+CourseOffering ..> BusinessRuleException : lança >
+RegistrationPeriod ..> BusinessRuleException : lança >
+Semester ..> BusinessRuleException : lança >
+
+
+note bottom of Registration
+  No máximo 4 inscrições PRIMARY e 2 ALTERNATE ativas.
+  A mesma disciplina não pode ter duas inscrições ativas.
+  Nova escolha entra depois das ativas do mesmo tipo
+  (prioridade = maior ativa + 1).
+  Um registro por aluno e semestre
+  (índice único studentId + semesterId).
+end note
+
+legend bottom left
+  Getters, setters e construtores omitidos.
+  {unique} = índice único no MongoDB.
+endlegend
+
+note bottom of CourseOffering
+  Vaga reservada com incremento atômico
+  (enrolledCount < 60) no MongoDB.
+  No encerramento: >= 3 alunos → ACTIVE;
+  caso contrário → CANCELLED.
+end note
+@enduml
