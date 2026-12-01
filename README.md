@@ -1,4 +1,4 @@
-# 🌴 VCIU — Sistema de Matrículas 🦩
+# 🌴 VCIU - Sistema de Matrículas 🦩
 
 > [!NOTE]
 > Portal de matrículas da **Vice City International University**, uma universidade fictícia de Vice City, Leonida.
@@ -146,7 +146,7 @@ Fonte em PlantUML: [`docs/uml/v1/casos-de-uso.puml`](docs/uml/v1/casos-de-uso.pu
 
 #### 🔐 Todos os usuários
 
-**US01 — Fazer login**
+**US01 - Fazer login**
 > **Como** usuário do sistema (aluno, professor ou secretaria),
 > **quero** entrar com meu usuário e senha,
 > **para** acessar somente as funções do meu perfil.
@@ -160,7 +160,7 @@ Critérios de aceitação:
 
 #### 🎓 Aluno
 
-**US02 — Consultar disciplinas ofertadas**
+**US02 - Consultar disciplinas ofertadas**
 > **Como** aluno,
 > **quero** ver as disciplinas oferecidas no próximo semestre,
 > **para** decidir em quais vou me matricular.
@@ -171,7 +171,7 @@ Critérios de aceitação:
 - [ ] Disciplinas lotadas aparecem como encerradas.
 - [ ] Disciplinas com menos de 3 inscritos aparecem como em risco de cancelamento.
 
-**US03 — Matricular-se em disciplinas**
+**US03 - Matricular-se em disciplinas**
 > **Como** aluno,
 > **quero** escolher 4 disciplinas como 1ª opção e até 2 alternativas,
 > **para** garantir minha grade do semestre mesmo que alguma disciplina não seja oferecida.
@@ -184,7 +184,7 @@ Critérios de aceitação:
 - [ ] Ao confirmar, o sistema de cobranças é notificado.
 - [ ] O aluno recebe confirmação com o resumo das disciplinas e dos créditos.
 
-**US04 — Cancelar matrícula**
+**US04 - Cancelar matrícula**
 > **Como** aluno,
 > **quero** cancelar uma matrícula feita anteriormente,
 > **para** ajustar minha grade enquanto o período estiver aberto.
@@ -194,7 +194,7 @@ Critérios de aceitação:
 - [ ] O cancelamento libera a vaga na disciplina.
 - [ ] Fora do período, o cancelamento é bloqueado também na API.
 
-**US05 — Consultar minhas matrículas**
+**US05 - Consultar minhas matrículas**
 > **Como** aluno,
 > **quero** ver minhas matrículas do semestre e a situação de cada uma,
 > **para** saber quais disciplinas vou cursar.
@@ -206,7 +206,7 @@ Critérios de aceitação:
 
 #### 👩‍🏫 Professor
 
-**US06 — Consultar alunos matriculados**
+**US06 - Consultar alunos matriculados**
 > **Como** professor,
 > **quero** ver os alunos matriculados em cada disciplina que leciono,
 > **para** me preparar para as turmas do semestre.
@@ -218,7 +218,7 @@ Critérios de aceitação:
 
 #### 🗂️ Secretaria
 
-**US07 — Gerar currículo do semestre**
+**US07 - Gerar currículo do semestre**
 > **Como** secretaria,
 > **quero** definir quais disciplinas serão oferecidas no semestre e quem vai lecioná-las,
 > **para** que os alunos possam se matricular.
@@ -228,7 +228,7 @@ Critérios de aceitação:
 - [ ] Cada disciplina oferecida tem um professor responsável.
 - [ ] O currículo fica disponível para os alunos quando o período de matrículas abre.
 
-**US08 — Manter cursos**
+**US08 - Manter cursos**
 > **Como** secretaria,
 > **quero** cadastrar, editar e remover cursos,
 > **para** manter o catálogo acadêmico atualizado.
@@ -236,7 +236,7 @@ Critérios de aceitação:
 Critérios de aceitação:
 - [ ] Um curso tem nome, número de créditos e as disciplinas que o compõem.
 
-**US09 — Manter disciplinas**
+**US09 - Manter disciplinas**
 > **Como** secretaria,
 > **quero** cadastrar, editar e remover disciplinas,
 > **para** montar os cursos e os currículos.
@@ -245,7 +245,7 @@ Critérios de aceitação:
 - [ ] Uma disciplina tem código, nome e créditos.
 - [ ] Uma disciplina pode fazer parte de um ou mais cursos.
 
-**US10 — Manter professores**
+**US10 - Manter professores**
 > **Como** secretaria,
 > **quero** cadastrar, editar e remover professores,
 > **para** atribuí-los às disciplinas do semestre.
@@ -253,7 +253,7 @@ Critérios de aceitação:
 Critérios de aceitação:
 - [ ] Todo professor cadastrado recebe usuário e senha de acesso.
 
-**US11 — Manter alunos**
+**US11 - Manter alunos**
 > **Como** secretaria,
 > **quero** cadastrar, editar e remover alunos,
 > **para** que eles possam se matricular.
@@ -262,7 +262,7 @@ Critérios de aceitação:
 - [ ] Todo aluno cadastrado recebe usuário e senha de acesso.
 - [ ] Todo aluno está vinculado a um curso.
 
-**US12 — Definir período de matrículas**
+**US12 - Definir período de matrículas**
 > **Como** secretaria,
 > **quero** definir as datas de abertura e encerramento das matrículas,
 > **para** controlar quando os alunos podem se matricular e cancelar.
@@ -271,7 +271,7 @@ Critérios de aceitação:
 - [ ] O período tem data de início e de fim, com início anterior ao fim.
 - [ ] Fora do período, matrículas e cancelamentos são bloqueados.
 
-**US13 — Encerrar período de matrículas**
+**US13 - Encerrar período de matrículas**
 > **Como** secretaria,
 > **quero** encerrar o período de matrículas,
 > **para** confirmar quais disciplinas vão ocorrer no semestre seguinte.
@@ -284,7 +284,7 @@ Critérios de aceitação:
 
 #### 💵 Sistema de Cobranças
 
-**US14 — Receber notificação de matrícula**
+**US14 - Receber notificação de matrícula**
 > **Como** sistema de cobranças,
 > **quero** ser notificado quando um aluno confirma sua matrícula no semestre,
 > **para** cobrar o aluno pelas disciplinas daquele semestre.
@@ -665,7 +665,7 @@ Todos os cenários abaixo foram verificados:
 * 📖 **Banco de Dados:** [**MongoDB Atlas**](https://www.mongodb.com/docs/atlas/)
 * 📖 **Front-end:** [Documentação do **React**](https://react.dev/reference/react)
 * 📖 **Build Tool:** [Guia do **Vite**](https://vite.dev/guide/)
-* 📖 **Modelagem:** [**PlantUML** — Diagrama de Casos de Uso](https://plantuml.com/use-case-diagram)
+* 📖 **Modelagem:** [**PlantUML** - Diagrama de Casos de Uso](https://plantuml.com/use-case-diagram)
 * 📖 **Template:** [README da disciplina](https://github.com/joaopauloaramuni/desenvolvimento-e-integracao-de-aplicacoes-web/blob/main/TEMPLATES/template_README.md)
 
 ---
@@ -674,17 +674,19 @@ Todos os cenários abaixo foram verificados:
 
 | 👤 Nome | :octocat: GitHub |
 |---------|-----------------|
-| `<seu nome>` | [@`<seu-usuario>`](https://github.com/) |
+| `Sophia Fernandes` | [@`sophiafernandesc`](https://github.com/sophiafernandesc) |
+
+Claude opus 5.5 High Effort para identidade visual
 
 ---
 
 ## 🙏 Agradecimentos
 
-* [**Engenharia de Software PUC Minas**](https://www.instagram.com/engsoftwarepucminas/) — pelo apoio institucional e pela estrutura acadêmica.
-* [**Prof. Dr. João Paulo Aramuni**](https://github.com/joaopauloaramuni) — pela orientação na disciplina de Desenvolvimento e Integração de Aplicações Web.
+* [**Engenharia de Software PUC Minas**](https://www.instagram.com/engsoftwarepucminas/) - pelo apoio institucional e pela estrutura acadêmica.
+* [**Prof. Dr. João Paulo Aramuni**](https://github.com/joaopauloaramuni) - pela orientação na disciplina de Desenvolvimento e Integração de Aplicações Web.
 
 ---
 
 ## 📄 Licença
 
-Projeto acadêmico, sem fins comerciais, desenvolvido para a disciplina DIAW — PUC Minas. Vice City, Leonida e *Grand Theft Auto* pertencem aos seus respectivos donos; veja o aviso em [Sobre o Projeto](#-sobre-o-projeto).
+Projeto acadêmico, sem fins comerciais, desenvolvido para a disciplina DIAW - PUC Minas. Vice City, Leonida e *Grand Theft Auto* pertencem aos seus respectivos donos; veja o aviso em [Sobre o Projeto](#-sobre-o-projeto).
