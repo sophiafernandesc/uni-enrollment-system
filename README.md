@@ -62,6 +62,7 @@
   - [Histórico dos modelos](#histórico-dos-modelos)
 - [Instalação e Execução](#-instalação-e-execução)
 - [Estrutura de Pastas](#-estrutura-de-pastas)
+- [Design e Identidade Visual](#-design-e-identidade-visual)
 - [Demonstração](#-demonstração)
 - [Testes](#-testes)
 - [Documentações utilizadas](#-documentações-utilizadas)
@@ -590,6 +591,66 @@ Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`
         ├── /assets              # 🖼️ Foto do campus e Deco, o mascote.
         └── /utils               # 🛠️ Datas, dinheiro e estados das disciplinas.
 ```
+
+---
+
+## 🎨 Design e Identidade Visual
+
+A interface se inspira nos sites fictícios de *GTA V*, aqueles que o personagem acessa pelo celular ou pelo computador do jogo: bancos, redes sociais, lojas e empresas. Eles imitam a internet real do fim dos anos 2000 e começo dos 2010 (a "Web 2.0") e fazem sátira com o conteúdo, sem abandonar um layout sério e funcional. A VCIU segue essa fórmula, como se fosse o site de uma universidade de Vice City, e mistura essa linguagem com o Art Déco tropical de Ocean Beach.
+
+### Layout sério, piada no conteúdo
+
+- A estrutura é a de um portal universitário de verdade: menu, painéis, tabelas e formulários.
+- O humor fica nas notícias, nos anúncios falsos, nos rodapés e nos estados vazios: *"Your future has a place in the sun. Sunscreen sold separately."*, *"Map not to scale. Gators not shown."*
+- Mensagens de erro, validações, confirmações, valores e datas são sempre diretos e sérios. Ninguém quer piada na hora de descobrir que a disciplina lotou.
+
+### A história do PalmNet
+
+A VCIU lançou o PalmNet em 2005 e fez o último redesign em 2012. Em 2026 ele continua com a mesma cara (o rodapé ainda diz *"Best viewed at 1024×768"*), mas por dentro é um sistema atual: API REST, JWT, React e layout responsivo. **O contraste entre o visual nostálgico e o funcionamento impecável é a assinatura do projeto.**
+
+### Elementos da Web 2.0 (2005–2013)
+
+| Elemento | Como aparece no site |
+| :--- | :--- |
+| Botões e barras com brilho (*glossy*) | Gradiente com quebra no meio (50% → 51%) e uma linha clara no topo, em botões, menu e cabeçalhos de painel. |
+| Menu em barra | Barra horizontal navy com sublinhado coral; no PalmNet, menu lateral navy com ícones de linha. |
+| Painéis com cabeçalho colorido | Teal por padrão, coral para avisos, navy para administração e rosa para Athletics. |
+| Faixa de notícias rolando | *"Live from Ocean Beach"*, logo abaixo do menu. |
+| Widgets e anúncios na lateral | Clima de Vice City, mensagem do reitor e anúncios falsos (Sunshine Autos, Grassrivers Airboat Tours, Flamingo Federal Credit Union). |
+| Textura de fundo | Listras diagonais discretas, comuns nos sites da época. |
+| Rodapé de época | *"PalmNet v2.0 (2012) · Best viewed at 1024×768"*. |
+
+### Vice City e Leonida
+
+- **Art Déco tropical:** foto do campus com céu de pôr do sol, raios de sol nos cabeçalhos das páginas e moldura Art Déco no mapa.
+- **Lugares:** seis campi espalhados pelas regiões de Leonida, com mapa ilustrado, especialização e uma ilustração de cada um. Na home, um cartão-postal *"Greetings from Vice City"* com letreiro neon.
+- **Esportes:** os VCIU Flamingos, a rivalidade com os Leonida State Gators no Swamp Bowl e a flâmula do time.
+- **Mascote:** Deco the Flamingo, de óculos escuros e jaqueta varsity. Aparece em home, Athletics, login, 404 e estados vazios, nunca em erros, cobrança ou no formulário de matrícula.
+
+**Paleta**
+
+| Cor | Hex | Uso |
+| :--- | :--- | :--- |
+| Navy | `#152A40` | Navegação, títulos, menu lateral |
+| Teal | `#36A6A0` | Ação secundária, estado *Open* |
+| Coral | `#F17E75` | Ação principal, destaques |
+| Gold | `#EFCB79` | Alertas, *At risk*, foco do teclado |
+| Cream | `#F4F0E7` | Fundo das páginas públicas |
+| Flamingo | `#F4A3B5` | Mascote, Athletics |
+| Sunset | `#2B1B4A → #8E2F6E → #E0606F → #F4A65B` | Hero, faixas e anúncios; nunca atrás de formulário ou tabela |
+
+**Tipografia:** Oswald (títulos e menu, em caixa alta), Inter (texto, formulários e tabelas), DM Serif Display itálico (slogan e citações) e Yellowtail (letreiro neon). Todas do Google Fonts.
+
+### Arte própria
+
+Escudo, Deco, flâmula, mapa de Leonida, cenas dos campi, cartão-postal, letreiro neon e ícones foram desenhados para o projeto em SVG e CSS, sem imagens dos jogos. A foto do campus parte da imagem de referência em `docs/design/references/campus-hero.png`, com o céu tratado para o pôr do sol. Veja o aviso sobre Vice City e Leonida em [Sobre o Projeto](#-sobre-o-projeto).
+
+### Acessibilidade e responsividade
+
+- Foco do teclado visível (contorno dourado) e contraste legível em textos sobre fotos.
+- Os pins do mapa são botões, com nome do campus para leitores de tela.
+- Quem desativa animações no sistema não vê a faixa de notícias rolando, o neon piscando nem o pulso do pin.
+- O layout se ajusta ao celular: colunas viram uma só e o menu do PalmNet vira uma barra horizontal.
 
 ---
 

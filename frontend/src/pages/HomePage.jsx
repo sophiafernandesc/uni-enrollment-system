@@ -22,7 +22,7 @@ export function HomePage() {
         <div className="wrap">
           <p className="kicker">Est. 1987 · Ocean Beach, Leonida</p>
           <h1>Discover your future<br />in Vice City.</h1>
-          <p className="tagline">Your future has a place in the sun.</p>
+          <p className="tagline">Your future has a place in the sun. <small>Sunscreen sold separately.</small></p>
           <p>Business, languages, technology and marine science on six campuses, from Ocean Beach to the Leonida Keys.</p>
           <div className="actions">
             <Link className="btn lg" to="/login">Sign in to PalmNet</Link>
