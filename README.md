@@ -471,10 +471,16 @@ Erros seguem o formato RFC 9457 (`application/problem+json`), com a mensagem em 
 
 #### Back-end (Spring Boot)
 
+As variáveis podem vir do ambiente ou de um arquivo `backend/.env`, que o Spring lê ao iniciar (`spring.config.import` em `application.properties`). O `.env` está no `.gitignore`; para criá-lo, copie o modelo `backend/.env.example` e preencha. Senhas com caracteres especiais (`@ : / ? # %`) precisam estar codificadas na URI (ex.: `@` vira `%40`).
+
+```bash
+cp backend/.env.example backend/.env   # depois edite MONGODB_URI e JWT_SECRET
+```
+
 | Variável | Descrição | Exemplo |
 | :--- | :--- | :--- |
 | `MONGODB_URI` | String de conexão do MongoDB Atlas. | `mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/` |
-| `MONGODB_DATABASE` | Nome do banco. | `vciu` |
+| `MONGODB_DATABASE` | Nome do banco. Tem prioridade sobre um banco indicado no fim da URI. | `vciu` |
 | `JWT_SECRET` | Chave de assinatura dos tokens (mínimo de 32 caracteres). Sem ela, uma chave aleatória é gerada a cada inicialização. | `uma-frase-longa-e-secreta-com-32-chars` |
 | `CORS_ALLOWED_ORIGINS` | Origens do front-end autorizadas a chamar a API. | `http://localhost:5173` |
 | `SEED_DATA` | Cria os dados de exemplo quando o banco está vazio. | `true` |
@@ -511,8 +517,7 @@ Na primeira execução com o banco vazio, o sistema cria o semestre **Spring 202
 
 ```bash
 cd backend
-export MONGODB_URI="mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/"
-./mvnw spring-boot:run
+./mvnw spring-boot:run   # lê backend/.env; sem ele, use export MONGODB_URI=... antes
 ```
 🚀 *A API estará disponível em **http://localhost:8080**.*
 
@@ -565,6 +570,7 @@ Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`
 │       └── /references          # Referências visuais aprovadas.
 ├── /backend                     # ☕ API Spring Boot.
 │   ├── pom.xml                  # 🛠️ Build e dependências (Maven).
+│   ├── .env.example             # 🔑 Modelo das variáveis (copiar para .env, que não é versionado).
 │   ├── /src/main/java/edu/vciu/enrollment
 │   │   ├── /controller          # 🎮 Endpoints REST.
 │   │   ├── /service             # ⚙️ Casos de uso e regras de negócio.
