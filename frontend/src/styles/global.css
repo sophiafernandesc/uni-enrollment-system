@@ -416,8 +416,8 @@ table.grid tr.selected td { background: #fff8f0; }
 .deco-bio img { mix-blend-mode: multiply; }
 
 /* ---------- Athletics: game day banner + pennant ---------- */
-.gameday { position: relative; overflow: hidden; display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 14px 20px 14px 18px; border-radius: 8px; color: var(--cream); background: radial-gradient(circle at 12% 0%, rgba(244, 163, 181, .38), transparent 50%), linear-gradient(135deg, #152a40 0%, #22405f 55%, #2b1b4a 100%); border-bottom: 4px solid var(--coral); box-shadow: 0 2px 8px rgba(21, 42, 64, .3); }
-.gameday::before { content: ''; position: absolute; right: -120px; top: -220px; width: 520px; height: 520px; border-radius: 50%; background: repeating-conic-gradient(from 200deg, rgba(255, 255, 255, .06) 0deg 5deg, transparent 5deg 14deg); pointer-events: none; }
+.gameday { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 14px 20px 14px 18px; border-radius: 8px; color: var(--cream); background: radial-gradient(circle at 12% 0%, rgba(244, 163, 181, .38), transparent 50%), linear-gradient(135deg, #152a40 0%, #22405f 55%, #2b1b4a 100%); border-bottom: 4px solid var(--coral); box-shadow: 0 2px 8px rgba(21, 42, 64, .3); }
+.gameday::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: repeating-conic-gradient(from 200deg at calc(100% - 140px) 40px, rgba(255, 255, 255, .06) 0deg 5deg, transparent 5deg 14deg); mask-image: radial-gradient(circle 260px at calc(100% - 140px) 40px, #000 99.5%, transparent 100%); pointer-events: none; }
 .gameday > * { position: relative; }
 .gameday-pennant { width: 104px; height: auto; transform: rotate(-7deg); transform-origin: 50% 0; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .35)); }
 .gameday-text { display: grid; gap: 4px; }
@@ -431,6 +431,11 @@ table.grid tr.selected td { background: #fff8f0; }
 .gameday-series span { font: 500 .64rem/1.2 var(--f-display); letter-spacing: .14em; text-transform: uppercase; }
 .pennant-title { font: 600 46px var(--f-display); fill: var(--coral); letter-spacing: 3px; }
 .pennant-sub { font: 500 12px var(--f-display); fill: var(--cream); letter-spacing: .3em; text-transform: uppercase; }
+/* With room in the page margin, the pennant hangs off the card's left edge and its tip runs past the bottom. */
+@media (min-width: 1280px) {
+  .gameday { grid-template-columns: minmax(0, 1fr) auto; min-height: 190px; padding-left: 64px; }
+  .gameday-pennant { position: absolute; left: -88px; top: -16px; width: 132px; }
+}
 @media (max-width: 640px) {
   .gameday { grid-template-columns: 76px minmax(0, 1fr); }
   .gameday-pennant { width: 76px; }
