@@ -32,13 +32,6 @@ export function HomePage() {
         </div>
       </section>
 
-      <div className="quick">
-        <Link to="/programs"><b>Programs</b><span>8 bachelor's degrees in 5 schools</span></Link>
-        <Link to="/campuses"><b>Campuses</b><span>From Vice City to the Keys</span></Link>
-        <Link to="/news/spring-2027-registration"><b>Registration</b><span>Spring 2027 · closes Dec 11</span></Link>
-        <Link to="/athletics"><b>Go Flamingos</b><span>Swamp Bowl · Sat, Dec 5</span></Link>
-      </div>
-
       <div className="wrap">
         <Postcard />
       </div>

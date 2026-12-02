@@ -318,7 +318,7 @@ Todas as regras são validadas no back-end. A interface apenas exibe o estado e 
 
 | Tema | Decisão (v1) |
 | :--- | :--- |
-| **Alternativas (4 + 2)** | *Provisório, a confirmar com o professor.* As 2 alternativas funcionam como reserva: se uma disciplina de 1ª opção for cancelada (menos de 3 alunos) ou estiver lotada, a alternativa assume o lugar, na ordem escolhida. O aluno não cursa 6 disciplinas ao mesmo tempo. |
+| **Alternativas (4 + 2)** | **Decisão final.** As 2 alternativas são reservas, não disciplinas extras: o aluno cursa no máximo 4. Se uma 1ª opção for cancelada no encerramento (menos de 3 alunos), a próxima alternativa em disciplina ativa e com vaga, na ordem escolhida, assume o lugar. Uma disciplina lotada não pode ser escolhida como 1ª opção: o aluno escolhe outra ou a coloca como alternativa, se ainda houver vaga. |
 | **Encerramento do período** | Acionado pela secretaria (UC13), que aplica a regra do mínimo de 3 alunos. |
 | **Momento da cobrança** | A notificação acontece quando o aluno confirma a matrícula, como descrito no enunciado, e não no encerramento do período. Depois disso, cada inclusão ou cancelamento de 1ª opção envia a lista atualizada, para a cobrança não ficar desatualizada. Alternativas não são cobradas até substituírem uma disciplina cancelada. |
 | **Semestre atual** | O semestre usado pelo portal do aluno é o que tem o período de matrículas aberto; se nenhum estiver aberto, o mais recente. |
@@ -456,7 +456,7 @@ Erros seguem o formato RFC 9457 (`application/problem+json`), com a mensagem em 
 | v1 | 1 e 2 | [Casos de uso](docs/uml/v1/casos-de-uso.svg) · [Classes](docs/uml/v1/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v1/arquitetura.svg) | Modelo de análise e projeto estrutural. |
 | v2 | 3 | [Classes](docs/uml/v2/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v2/arquitetura.svg) | Login com JWT: `TokenService`, `InvalidCredentialsException`, `GlobalExceptionHandler`, `DataSeeder` e beans de JWT e CORS no `SecurityConfig`. Casos de uso sem alteração. |
 | v3 | 4 | [Classes](docs/uml/v3/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v3/arquitetura.svg) | Serviços implementados. Novos: `NotFoundException`, `CourseOffering.takeSeat()`, `Registration.activeOfferingIds()`, `ClockConfig`, DTOs de cadastro (`CourseRequest`, `ProgramRequest`, `PersonRequest`, `OfferingRequest`) e `OfferingView`. Rotas de listagem da secretaria. Front-end React no diagrama de arquitetura. Revisão de alinhamento com o código: consultas dos repositórios, campos dos DTOs, dependências de `PasswordEncoder`, `Clock` e `findAndModify`, `RequireRole`/`PortalLayout` e "Remember me" no front-end, índices `{unique}` e `Semester` lançando `BusinessRuleException`. Casos de uso sem alteração. |
-| v4 | 4 (ajustes) | [Classes](docs/uml/v4/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v4/arquitetura.svg) | Edição de cadastros: `updateProgram`, `updateCourse` e `updatePerson` no `SecretaryController` e no `AcademicRecordsService`, novo DTO `PersonUpdateRequest` (senha opcional). Exclusão segura na secretaria: novas consultas `existsByProfessorId`, `existsByCourseId` (`CourseOfferingRepository`), `existsByStudentId` (`RegistrationRepository`), `existsByProgramId` (`UserRepository`) e `findByCourseIds` (`ProgramRepository`); `AcademicRecordsService` passa a depender de `CourseOfferingRepository` e `RegistrationRepository`. Nota de prioridade das alternativas em `Registration`. Classes de domínio e casos de uso sem alteração. |
+| v4 | 4 (ajustes) | [Classes](docs/uml/v4/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v4/arquitetura.svg) | Edição de cadastros: `updateProgram`, `updateCourse` e `updatePerson` no `SecretaryController` e no `AcademicRecordsService`, novo DTO `PersonUpdateRequest` (senha opcional). Exclusão segura na secretaria: novas consultas `existsByProfessorId`, `existsByCourseId` (`CourseOfferingRepository`), `existsByStudentId` (`RegistrationRepository`), `existsByProgramId` (`UserRepository`) e `findByCourseIds` (`ProgramRepository`); `AcademicRecordsService` passa a depender de `CourseOfferingRepository` e `RegistrationRepository`. Notas em `Registration`: prioridade das alternativas e alternativa como reserva (leitura final do "4 + 2"). Página pública `CalendarPage` (calendário acadêmico) no front-end. Classes de domínio e casos de uso sem alteração. |
 
 ---
 
@@ -594,7 +594,7 @@ Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`
         ├── /api                 # 🔌 Cliente HTTP com o token.
         ├── /auth                # 🔐 Sessão, login e rotas por perfil.
         ├── /components          # 🧱 Layouts, brasão, medidor de vagas, mensagens.
-        ├── /content             # 📰 Textos do site público: notícias, programas, campi, athletics.
+        ├── /content             # 📰 Textos do site público: notícias, programas, campi, calendário, athletics.
         ├── /pages               # 📄 Site público, login, 404 e telas de aluno, professor e secretaria.
         ├── /styles              # 🎨 Visual Web 2.0 da VCIU.
         ├── /assets              # 🖼️ Foto do campus e Deco, o mascote.
@@ -665,9 +665,9 @@ Escudo, Deco, flâmula, mapa de Leonida, cenas dos campi, cartão-postal, letrei
 
 ## 🎥 Demonstração
 
-O sistema tem duas partes. O **site público da VCIU** (home, programas, campi, notícias e athletics) é ambientação: conteúdo estático com o humor de Vice City e as regiões de Leonida, sem regras de negócio. O **PalmNet** é o portal acadêmico com login, onde ficam os requisitos do trabalho. A VCIU o lançou em 2005 e fez o último redesign em 2012: o visual é de 2012, mas o funcionamento é atual.
+O sistema tem duas partes. O **site público da VCIU** (home, programas, campi, notícias, calendário acadêmico e athletics) é ambientação: conteúdo estático com o humor de Vice City e as regiões de Leonida, sem regras de negócio. O **PalmNet** é o portal acadêmico com login, onde ficam os requisitos do trabalho. A VCIU o lançou em 2005 e fez o último redesign em 2012: o visual é de 2012, mas o funcionamento é atual.
 
-Na home ficam o cartão-postal "Greetings from Vice City", com o letreiro neon, e o mapa ilustrado de Leonida com os seis campi: cada pin é um botão que mostra o campus. Para entrar no PalmNet, use as [contas de demonstração](#-dados-de-exemplo-e-contas-de-demonstração) (senha `sunshine87`). O mapa completo está em `/campuses`, onde cada campus aparece com especialização, ilustração e descrição. Em Athletics, a faixa do Swamp Bowl usa a flâmula dos Flamingos, e o Deco veste a jaqueta varsity da VCIU.
+Na home ficam o cartão-postal "Greetings from Vice City", com o letreiro neon, e o mapa ilustrado de Leonida com os seis campi: cada pin é um botão que mostra o campus. Para entrar no PalmNet, use as [contas de demonstração](#-dados-de-exemplo-e-contas-de-demonstração) (senha `sunshine87`). O mapa completo está em `/campuses`, onde cada campus aparece com especialização, ilustração e descrição. Em `/calendar`, o calendário acadêmico lista as datas de Fall 2026 e Spring 2027 (o período de matrículas é o mesmo dos dados de exemplo), marca o que está acontecendo agora e o próximo evento e tem um mini calendário mensal. Em Athletics, a faixa do Swamp Bowl usa a flâmula dos Flamingos, e o Deco veste a jaqueta varsity da VCIU.
 
 | Tela | Captura |
 | :---: | :---: |

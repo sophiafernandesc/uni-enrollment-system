@@ -41,6 +41,7 @@ package "frontend (React + Vite)" as FE {
   class NewsPage <<página pública>>
   class NewsArticlePage <<página pública>>
   class AthleticsPage <<página pública>>
+  class CalendarPage <<página pública>>
   class LoginPage <<página pública>>
   class NotFoundPage <<página pública>>
   class "content/*.js" as Content <<textos do site>>
@@ -274,6 +275,7 @@ App ..> CampusesPage
 App ..> NewsPage
 App ..> NewsArticlePage
 App ..> AthleticsPage
+App ..> CalendarPage
 App ..> LoginPage
 HomePage ..> PublicLayout
 HomePage ..> Content
@@ -282,6 +284,7 @@ NewsArticlePage ..> Content
 ProgramsPage ..> Content
 CampusesPage ..> Content
 AthleticsPage ..> Content
+CalendarPage ..> Content : calendar.js
 App ..> RegistrationPage
 App ..> ProfessorPage
 App ..> SemesterPage

@@ -217,6 +217,8 @@ Semester ..> BusinessRuleException : lança >
 
 note bottom of Registration
   No máximo 4 inscrições PRIMARY e 2 ALTERNATE ativas.
+  ALTERNATE é reserva: só vira PRIMARY no encerramento,
+  no lugar de uma 1ª opção cancelada.
   A mesma disciplina não pode ter duas inscrições ativas.
   Nova escolha entra depois das ativas do mesmo tipo
   (prioridade = maior ativa + 1).

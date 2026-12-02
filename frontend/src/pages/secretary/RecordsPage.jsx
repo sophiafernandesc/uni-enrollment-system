@@ -36,6 +36,8 @@ export function RecordsPage() {
   const [person, setPerson] = useState(EMPTY_PERSON)
   /** Id of the record loaded into the form, or null when the form adds a new one. */
   const [editingId, setEditingId] = useState(null)
+  /** Id of the record waiting for "Confirm removal". */
+  const [pendingRemoval, setPendingRemoval] = useState(null)
 
   function apply([c, p, s, f]) {
     setCourses(c)
@@ -53,14 +55,13 @@ export function RecordsPage() {
   }, [])
 
   async function submit(event, action, success, reset) {
-    event.preventDefault()
+    event?.preventDefault()
     setBusy(true)
     setMessage(null)
     try {
       await action()
       await reload()
       reset()
-      setEditingId(null)
       setMessage({ kind: 'info', text: success })
     } catch (error) {
       setMessage({ kind: 'error', text: error.message })
@@ -75,6 +76,7 @@ export function RecordsPage() {
 
   function clearForms() {
     setEditingId(null)
+    setPendingRemoval(null)
     setCourse(EMPTY_COURSE)
     setProgram(EMPTY_PROGRAM)
     setPerson(EMPTY_PERSON)
@@ -83,15 +85,35 @@ export function RecordsPage() {
   /** Loads a record into the side form and moves the focus there. */
   function edit(record, load, firstFieldId) {
     setEditingId(record.id)
+    setPendingRemoval(null)
     setMessage(null)
     load(record)
     document.getElementById(firstFieldId)?.focus()
   }
 
-  function editButton(record, label, load, firstFieldId) {
+  /** First click asks for confirmation; the server refuses records that are still in use. */
+  function remove(record, label, path) {
+    if (pendingRemoval !== record.id) {
+      setPendingRemoval(record.id)
+      setMessage(null)
+      return
+    }
+    submit(null, () => api(`${path}/${record.id}`, { method: 'DELETE' }), `${label} removed.`, () => {
+      if (editingId === record.id) clearForms()
+    }).finally(() => setPendingRemoval(null))
+  }
+
+  function rowActions(record, label, load, firstFieldId, path) {
+    const confirming = pendingRemoval === record.id
     return (
       <td className="row-action">
-        <button className="btn plain sm" type="button" aria-label={`Edit ${label}`} onClick={() => edit(record, load, firstFieldId)}>Edit</button>
+        <div className="actions">
+          {!confirming && <button className="btn plain sm" type="button" aria-label={`Edit ${label}`} onClick={() => edit(record, load, firstFieldId)}>Edit</button>}
+          <button className={`btn sm ${confirming ? '' : 'plain'}`} type="button" aria-label={confirming ? `Confirm removal of ${label}` : `Remove ${label}`} disabled={busy} onClick={() => remove(record, label, path)}>
+            {confirming ? 'Confirm removal' : 'Remove'}
+          </button>
+          {confirming && <button className="link-btn" type="button" onClick={() => setPendingRemoval(null)}>Keep</button>}
+        </div>
       </td>
     )
   }
@@ -116,7 +138,7 @@ export function RecordsPage() {
         ? api(`/secretary/courses/${editingId}`, { method: 'PUT', body: course })
         : api('/secretary/courses', { method: 'POST', body: course }),
       editingId ? `${code} updated.` : `${code} added to the catalog.`,
-      () => setCourse(EMPTY_COURSE))
+      () => { setCourse(EMPTY_COURSE); setEditingId(null) })
   }
 
   function saveProgram(event) {
@@ -125,7 +147,7 @@ export function RecordsPage() {
         ? api(`/secretary/programs/${editingId}`, { method: 'PUT', body: program })
         : api('/secretary/programs', { method: 'POST', body: program }),
       editingId ? `${program.name} updated.` : `${program.name} created.`,
-      () => setProgram(EMPTY_PROGRAM))
+      () => { setProgram(EMPTY_PROGRAM); setEditingId(null) })
   }
 
   function savePerson(event) {
@@ -136,7 +158,7 @@ export function RecordsPage() {
         ? api(`/secretary/people/${editingId}`, { method: 'PUT', body: changes })
         : api('/secretary/people', { method: 'POST', body: { ...person, role } }),
       editingId ? `${person.name} updated. They sign in as ${username}.` : `${person.name} can now sign in as ${username}.`,
-      () => setPerson(EMPTY_PERSON))
+      () => { setPerson(EMPTY_PERSON); setEditingId(null) })
   }
 
   function toggleCourse(id) {
@@ -147,7 +169,7 @@ export function RecordsPage() {
     <>
       <div className="page-title">
         <h1>Academic records</h1>
-        <p>Courses, degree programs, students and professors. Every new person gets a PalmNet login. Use Edit on a row to change it.</p>
+        <p>Courses, degree programs, students and professors. Every new person gets a PalmNet login. Use Edit or Remove on a row to change it.</p>
       </div>
 
       <div className="tabs" role="tablist">
@@ -173,7 +195,7 @@ export function RecordsPage() {
                       <td className="code">{c.code}</td>
                       <td>{c.name}</td>
                       <td className="tabular">{c.credits}</td>
-                      {editButton(c, c.code, (r) => setCourse({ code: r.code, name: r.name, credits: r.credits }), 'course-code')}
+                      {rowActions(c, c.code, (r) => setCourse({ code: r.code, name: r.name, credits: r.credits }), 'course-code', '/secretary/courses')}
                     </tr>
                   ))}
                 </tbody>
@@ -205,7 +227,7 @@ export function RecordsPage() {
                       <td>{p.name}</td>
                       <td className="tabular">{p.credits}</td>
                       <td className="muted">{p.courseIds.map(courseName).join(', ')}</td>
-                      {editButton(p, p.name, (r) => setProgram({ name: r.name, credits: r.credits, courseIds: [...r.courseIds] }), 'program-name')}
+                      {rowActions(p, p.name, (r) => setProgram({ name: r.name, credits: r.credits, courseIds: [...r.courseIds] }), 'program-name', '/secretary/programs')}
                     </tr>
                   ))}
                 </tbody>
@@ -248,8 +270,8 @@ export function RecordsPage() {
                     <tr key={p.id} className={p.id === editingId ? 'selected' : undefined}>
                       <td>{p.name}</td>
                       <td className="muted">{p.username}</td>
-                      {tab === 'students' ? <><td className="tabular">{p.registrationNumber}</td><td>{programName(p.programId)}</td></> : <td>{p.department}</td>}
-                      {editButton(p, p.name, (r) => setPerson({ ...EMPTY_PERSON, name: r.name, username: r.username, registrationNumber: r.registrationNumber ?? '', programId: r.programId ?? '', department: r.department ?? '' }), 'person-name')}
+                      {tab === 'students' ? <><td className="tabular nowrap">{p.registrationNumber}</td><td>{programName(p.programId)}</td></> : <td>{p.department}</td>}
+                      {rowActions(p, p.name, (r) => setPerson({ ...EMPTY_PERSON, name: r.name, username: r.username, registrationNumber: r.registrationNumber ?? '', programId: r.programId ?? '', department: r.department ?? '' }), 'person-name', '/secretary/people')}
                     </tr>
                   ))}
                 </tbody>
