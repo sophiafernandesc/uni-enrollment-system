@@ -14,6 +14,7 @@ import edu.vciu.enrollment.model.Student;
 import edu.vciu.enrollment.repository.UserRepository;
 import edu.vciu.enrollment.service.CourseOfferingService;
 import edu.vciu.enrollment.service.SemesterService;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -74,6 +75,18 @@ class SecurityIntegrationTest {
         mvc.perform(login("ana.ribeiro", "wrong"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.detail").value("Invalid username or password."));
+    }
+
+    @Test
+    void theRegistrationPeriodIsPublic() throws Exception {
+        semesterService.findCurrent().definePeriod(LocalDateTime.of(2026, 11, 23, 0, 0), LocalDateTime.of(2026, 12, 11, 23, 59));
+
+        mvc.perform(get("/api/public/registration-period"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.semesterName").value("Spring 2027"))
+                .andExpect(jsonPath("$.start").value("2026-11-23T00:00:00"))
+                .andExpect(jsonPath("$.end").value("2026-12-11T23:59:00"))
+                .andExpect(jsonPath("$.closed").value(false));
     }
 
     @Test

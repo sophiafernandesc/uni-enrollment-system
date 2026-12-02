@@ -458,6 +458,7 @@ table.grid td.nowrap { white-space: nowrap; }
 .cal-event h3 a:hover { text-decoration: underline; }
 .cal-event p { margin: 0; font-size: .84rem; color: #4b5a6a; }
 .cal-event .cal-when { font-variant-numeric: tabular-nums; color: var(--navy); font-weight: 500; }
+.cal-source { color: var(--muted); font-weight: 400; font-size: .78rem; }
 .cal-tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cal-kind { display: inline-flex; align-items: center; gap: 6px; font: 600 .64rem/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .cal-kind::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: var(--kind); }

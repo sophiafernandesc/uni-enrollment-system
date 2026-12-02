@@ -57,6 +57,9 @@ package "controller (REST /api)" as CTRL {
   class AuthController {
     + login(request : LoginRequest) : AuthResponse
   }
+  class PublicController <<sem login>> {
+    + registrationPeriod() : RegistrationPeriodView
+  }
   class StudentRegistrationController {
     + semester() : Semester
     + listOfferings() : List<OfferingView>
@@ -188,6 +191,12 @@ package "dto" {
     start : LocalDateTime
     end : LocalDateTime
   }
+  class RegistrationPeriodView <<record>> {
+    semesterName : String
+    start, end : LocalDateTime
+    open, closed : boolean
+    + {static} of(semester : Semester, now : LocalDateTime) : RegistrationPeriodView
+  }
   class SemesterRequest <<record>> {
     name : String
   }
@@ -300,11 +309,13 @@ RegistrationPage ..> ApiClient
 ProfessorPage ..> ApiClient
 SemesterPage ..> ApiClient
 RecordsPage ..> ApiClient
+CalendarPage ..> ApiClient : período real
 
 ApiClient --> AuthController : POST /api/auth/login
 ApiClient --> StudentRegistrationController : /api/student/**
 ApiClient --> ProfessorController : /api/professor/**
 ApiClient --> SecretaryController : /api/secretary/**
+ApiClient --> PublicController : GET /api/public/** (sem token)
 
 AuthController ..> AuthService
 StudentRegistrationController ..> RegistrationService
@@ -314,6 +325,8 @@ ProfessorController ..> CourseOfferingService
 SecretaryController ..> SemesterService
 SecretaryController ..> AcademicRecordsService
 SecretaryController ..> CourseOfferingService
+PublicController ..> SemesterService
+PublicController ..> ClockConfig : Clock
 
 RegistrationService ..> CourseOfferingService : reserva vaga
 RegistrationService ..> SemesterService : período aberto?

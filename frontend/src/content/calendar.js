@@ -1,6 +1,7 @@
 /**
  * Academic calendar. Dates are calendar days ("2026-12-05") and go through formatDay/dayParts.
- * `end` is the last day of a range. Spring 2027 registration matches the period in the demo data.
+ * `end` is the last day of a range. An event with `live` takes its dates from the registration period
+ * the secretary's office set in PalmNet for that semester; the dates written here are the fallback.
  */
 export const CALENDAR_KINDS = {
   registration: 'Registration',
@@ -15,7 +16,7 @@ export const TERMS = [
   {
     name: 'Fall 2026',
     events: [
-      { date: '2026-11-23', end: '2026-12-11', kind: 'registration', title: 'Spring 2027 registration on PalmNet', note: 'Choose 4 first-choice courses and up to 2 alternates. Closes Dec 11 at 11:59 p.m.', link: '/news/spring-2027-registration' },
+      { date: '2026-11-23', end: '2026-12-11', kind: 'registration', live: 'Spring 2027', title: 'Spring 2027 registration on PalmNet', note: 'Choose 4 first-choice courses and up to 2 alternates. Closes Dec 11 at 11:59 p.m.', link: '/news/spring-2027-registration' },
       { date: '2026-11-26', end: '2026-11-27', kind: 'break', title: 'Thanksgiving break', note: 'Offices closed.' },
       { date: '2026-12-05', kind: 'event', title: 'Homecoming · 37th Swamp Bowl', note: 'Flamingos vs. Leonida State Gators at Deco Field.', link: '/athletics' },
       { date: '2026-12-07', kind: 'classes', title: 'Last day of fall classes' },

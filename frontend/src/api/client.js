@@ -57,9 +57,10 @@ export function setUnauthorizedHandler(handler) {
   onUnauthorized = handler
 }
 
-export async function api(path, { method = 'GET', body } = {}) {
+/** Calls the API. `anonymous` leaves the token out, for public data on the public website. */
+export async function api(path, { method = 'GET', body, anonymous = false } = {}) {
   const headers = {}
-  const token = loadSession()?.token
+  const token = anonymous ? null : loadSession()?.token
   if (token) headers.Authorization = `Bearer ${token}`
   if (body !== undefined) headers['Content-Type'] = 'application/json'
 

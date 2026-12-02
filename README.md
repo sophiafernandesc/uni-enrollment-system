@@ -431,6 +431,7 @@ A API não guarda sessão (stateless). Os controllers obtêm o id do usuário pe
 | Método | Rota | Perfil | Caso de uso |
 | :--- | :--- | :--- | :---: |
 | `POST` | `/api/auth/login` | Público | UC01 |
+| `GET` | `/api/public/registration-period` (calendário do site) | Público | — |
 | `GET` | `/api/student/semester` | Aluno | UC02 |
 | `GET` | `/api/student/offerings` | Aluno | UC02 |
 | `GET` | `/api/student/registration` (204 se ainda não se matriculou) | Aluno | UC05 |
@@ -456,7 +457,7 @@ Erros seguem o formato RFC 9457 (`application/problem+json`), com a mensagem em 
 | v1 | 1 e 2 | [Casos de uso](docs/uml/v1/casos-de-uso.svg) · [Classes](docs/uml/v1/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v1/arquitetura.svg) | Modelo de análise e projeto estrutural. |
 | v2 | 3 | [Classes](docs/uml/v2/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v2/arquitetura.svg) | Login com JWT: `TokenService`, `InvalidCredentialsException`, `GlobalExceptionHandler`, `DataSeeder` e beans de JWT e CORS no `SecurityConfig`. Casos de uso sem alteração. |
 | v3 | 4 | [Classes](docs/uml/v3/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v3/arquitetura.svg) | Serviços implementados. Novos: `NotFoundException`, `CourseOffering.takeSeat()`, `Registration.activeOfferingIds()`, `ClockConfig`, DTOs de cadastro (`CourseRequest`, `ProgramRequest`, `PersonRequest`, `OfferingRequest`) e `OfferingView`. Rotas de listagem da secretaria. Front-end React no diagrama de arquitetura. Revisão de alinhamento com o código: consultas dos repositórios, campos dos DTOs, dependências de `PasswordEncoder`, `Clock` e `findAndModify`, `RequireRole`/`PortalLayout` e "Remember me" no front-end, índices `{unique}` e `Semester` lançando `BusinessRuleException`. Casos de uso sem alteração. |
-| v4 | 4 (ajustes) | [Classes](docs/uml/v4/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v4/arquitetura.svg) | Edição de cadastros: `updateProgram`, `updateCourse` e `updatePerson` no `SecretaryController` e no `AcademicRecordsService`, novo DTO `PersonUpdateRequest` (senha opcional). Exclusão segura na secretaria: novas consultas `existsByProfessorId`, `existsByCourseId` (`CourseOfferingRepository`), `existsByStudentId` (`RegistrationRepository`), `existsByProgramId` (`UserRepository`) e `findByCourseIds` (`ProgramRepository`); `AcademicRecordsService` passa a depender de `CourseOfferingRepository` e `RegistrationRepository`. Notas em `Registration`: prioridade das alternativas e alternativa como reserva (leitura final do "4 + 2"). Página pública `CalendarPage` (calendário acadêmico) no front-end. Classes de domínio e casos de uso sem alteração. |
+| v4 | 4 (ajustes) | [Classes](docs/uml/v4/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v4/arquitetura.svg) | Edição de cadastros: `updateProgram`, `updateCourse` e `updatePerson` no `SecretaryController` e no `AcademicRecordsService`, novo DTO `PersonUpdateRequest` (senha opcional). Exclusão segura na secretaria: novas consultas `existsByProfessorId`, `existsByCourseId` (`CourseOfferingRepository`), `existsByStudentId` (`RegistrationRepository`), `existsByProgramId` (`UserRepository`) e `findByCourseIds` (`ProgramRepository`); `AcademicRecordsService` passa a depender de `CourseOfferingRepository` e `RegistrationRepository`. Notas em `Registration`: prioridade das alternativas e alternativa como reserva (leitura final do "4 + 2"). Página pública `CalendarPage` (calendário acadêmico) no front-end, com o período de matrículas vindo do novo `PublicController` (`GET /api/public/registration-period`, sem login) e do DTO `RegistrationPeriodView`. Classes de domínio e casos de uso sem alteração. |
 
 ---
 
@@ -667,7 +668,7 @@ Escudo, Deco, flâmula, mapa de Leonida, cenas dos campi, cartão-postal, letrei
 
 O sistema tem duas partes. O **site público da VCIU** (home, programas, campi, notícias, calendário acadêmico e athletics) é ambientação: conteúdo estático com o humor de Vice City e as regiões de Leonida, sem regras de negócio. O **PalmNet** é o portal acadêmico com login, onde ficam os requisitos do trabalho. A VCIU o lançou em 2005 e fez o último redesign em 2012: o visual é de 2012, mas o funcionamento é atual.
 
-Na home ficam o cartão-postal "Greetings from Vice City", com o letreiro neon, e o mapa ilustrado de Leonida com os seis campi: cada pin é um botão que mostra o campus. Para entrar no PalmNet, use as [contas de demonstração](#-dados-de-exemplo-e-contas-de-demonstração) (senha `sunshine87`). O mapa completo está em `/campuses`, onde cada campus aparece com especialização, ilustração e descrição. Em `/calendar`, o calendário acadêmico lista as datas de Fall 2026 e Spring 2027 (o período de matrículas é o mesmo dos dados de exemplo), marca o que está acontecendo agora e o próximo evento e tem um mini calendário mensal. Em Athletics, a faixa do Swamp Bowl usa a flâmula dos Flamingos, e o Deco veste a jaqueta varsity da VCIU.
+Na home ficam o cartão-postal "Greetings from Vice City", com o letreiro neon, e o mapa ilustrado de Leonida com os seis campi: cada pin é um botão que mostra o campus. Para entrar no PalmNet, use as [contas de demonstração](#-dados-de-exemplo-e-contas-de-demonstração) (senha `sunshine87`). O mapa completo está em `/campuses`, onde cada campus aparece com especialização, ilustração e descrição. Em `/calendar`, o calendário acadêmico lista as datas de Fall 2026 e Spring 2027 (o período de matrículas vem do PalmNet, como a secretaria definiu; sem a API, ficam as datas do arquivo), marca o que está acontecendo agora e o próximo evento e tem um mini calendário mensal. Em Athletics, a faixa do Swamp Bowl usa a flâmula dos Flamingos, e o Deco veste a jaqueta varsity da VCIU.
 
 | Tela | Captura |
 | :---: | :---: |
@@ -694,13 +695,13 @@ cd backend
 ```
 *Ferramentas: JUnit 5, AssertJ e Spring Boot Test.*
 
-Os testes automatizados (48) cobrem:
+Os testes automatizados (49) cobrem:
 - **Domínio:** limites de 4 + 2, disciplina repetida, prioridade de uma nova alternativa após cancelamento, cancelamento liberando a vaga, confirmação com exatamente 4 primeiras opções, mínimo de 3 e máximo de 60 alunos e o período de matrículas.
 - **Matrícula (`RegistrationService`):** reserva das 4 vagas e uma notificação à cobrança; disciplina lotada devolvendo as vagas já reservadas; matrícula e cancelamento fora do período; segunda matrícula no mesmo semestre; cancelamento liberando vaga e atualizando a cobrança.
 - **Encerramento (`SemesterService`):** mínimo de 3 alunos, alternativa assumindo a vaga de uma 1ª opção cancelada, alternativa descartada quando não é necessária, encerramento duplicado.
 - **Cadastros (`AcademicRecordsService`):** edição de aluno mantendo a senha quando o campo fica vazio, redefinição de senha do professor, usuário ou código de disciplina já usados por outro registro, conta da secretaria não editável, curso com a lista de disciplinas substituída; exclusão recusada para aluno com matrícula, professor com disciplina no currículo, conta da secretaria, curso com alunos e disciplina ofertada; disciplina excluída sai dos cursos.
 - **Login:** senha correta, senha errada e usuário inexistente com a mesma mensagem.
-- **Segurança (filtro real do Spring Security):** token emitido no login, `401` sem token ou com token adulterado, `403` ao acessar a área de outro perfil.
+- **Segurança (filtro real do Spring Security):** token emitido no login, `401` sem token ou com token adulterado, `403` ao acessar a área de outro perfil, período de matrículas público sem token.
 
 ### Teste ponta a ponta
 
