@@ -8,9 +8,17 @@ import { LeonidaMap } from '../components/LeonidaMap.jsx'
 import { NewsList } from '../components/NewsList.jsx'
 import { Postcard } from '../components/Postcard.jsx'
 import { PublicLayout } from '../components/PublicLayout.jsx'
+import { TacoAd } from '../components/TacoAd.jsx'
 import { WeatherWidget } from '../components/WeatherWidget.jsx'
 import { CAMPUSES } from '../content/campuses.js'
+import { SCHOOLS } from '../content/programs.js'
 import { latestNews } from '../content/news.js'
+
+/** One program from each school, then the next ones, so the home page shows every school. */
+const FEATURED = [
+  ...SCHOOLS.map((school) => ({ ...school.programs[0], school: school.name })),
+  ...SCHOOLS.flatMap((school) => school.programs.slice(1).map((program) => ({ ...program, school: school.name }))),
+].slice(0, 6)
 
 export function HomePage() {
   const [selected, setSelected] = useState('ocean-beach')
@@ -51,17 +59,29 @@ export function HomePage() {
               <LeonidaMap selected={selected} onSelect={setSelected} />
               <div className="map-detail">
                 <CampusCard campus={selectedCampus} />
-                <p className="muted">Pick a pin to see the other campuses.</p>
+                <p className="muted">Pick a pin or a campus below.</p>
               </div>
+            </div>
+            <div className="panel-body campus-picks" role="group" aria-label="Campuses">
+              {CAMPUSES.map((c) => (
+                <button key={c.slug} type="button" className={`campus-pick ${c.tone}`} aria-pressed={c.slug === selected} onClick={() => setSelected(c.slug)}>
+                  {c.name}
+                </button>
+              ))}
             </div>
           </section>
 
           <section className="panel">
             <h2 className="navy">Featured Programs <Link className="panel-link" to="/programs">All programs ›</Link></h2>
-            <div className="panel-body">
-              <p><b>B.A. International Languages</b> · 120 credits · Spanish, Portuguese, French and English, with classes at the Little Havana Language Center.</p>
-              <p><b>B.S. International Business</b> · 124 credits · Trade and finance in the gateway to the Caribbean. Business Ethics remains an elective.</p>
-              <p><b>B.S. Marine &amp; Wetland Science</b> · 124 credits · Reefs in the Keys, mangroves in Grassrivers, and Alligator Awareness 101.</p>
+            <div className="panel-body featured-programs">
+              {FEATURED.map((program) => (
+                <article key={program.name}>
+                  <span className="featured-school">{program.school}</span>
+                  <h3>{program.name}</h3>
+                  <span className="featured-credits">{program.credits} credits</span>
+                  <p>{program.text}</p>
+                </article>
+              ))}
             </div>
           </section>
         </div>
@@ -88,6 +108,7 @@ export function HomePage() {
             </div>
           </section>
           <Ads />
+          <TacoAd />
         </aside>
       </div>
     </PublicLayout>

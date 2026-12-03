@@ -654,7 +654,7 @@ A VCIU lançou o PalmNet em 2005 e fez o último redesign em 2012. Em 2026 ele c
 | Menu em barra | Barra horizontal navy com sublinhado coral; no PalmNet, menu lateral navy com ícones de linha. |
 | Painéis com cabeçalho colorido | Teal por padrão, coral para avisos, navy para administração e rosa para Athletics. |
 | Faixa de notícias rolando | *"Live from Ocean Beach"*, logo abaixo do menu. |
-| Widgets e anúncios na lateral | Clima de Vice City, mensagem do reitor e anúncios falsos (Sunshine Autos, Grassrivers Airboat Tours, Flamingo Federal Credit Union). |
+| Widgets e anúncios | Clima de Vice City, mensagem do reitor e anúncios falsos na lateral, cada um com ilustração própria em SVG (o carro da Sunshine Autos, o aerobarco da Grassrivers Airboat Tours, o cofrinho do Flamingo Federal Credit Union). Na lateral da home, abaixo dos outros, o anúncio da taqueria **Taco Tormenta**, com taco desenhado em SVG próprio (*"Hurricane plan: stay in, order out."*). |
 | Textura de fundo | Listras diagonais discretas, comuns nos sites da época. |
 | Rodapé de época | *"PalmNet v2.0 (2012) · Best viewed at 1024×768"*. |
 
