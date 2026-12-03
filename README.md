@@ -98,7 +98,8 @@ Uma universidade pretende informatizar seu sistema de matrículas. Hoje, a secre
 - 📋 **Catálogo de disciplinas:** disciplinas do semestre com professor, créditos, horário e vagas ocupadas.
 - 🎓 **Matrícula 4 + 2:** escolha de 4 disciplinas de 1ª opção e até 2 alternativas, dentro do período de matrículas.
 - ❌ **Cancelamento:** cancelamento de matrícula durante o período, liberando a vaga.
-- 👩‍🏫 **Lista de alunos:** professores consultam os alunos matriculados nas suas disciplinas.
+- 🕘 **Histórico acadêmico:** o aluno vê todos os semestres em que se matriculou e o que aconteceu com cada escolha (cursada, removida, disciplina cancelada, alternativa promovida ou não usada).
+- 👩‍🏫 **Lista de alunos:** professores consultam os alunos matriculados nas suas disciplinas do semestre atual.
 - 🗂️ **Gestão acadêmica:** a secretaria cadastra, edita e remove cursos, disciplinas, professores e alunos (inclusive redefinindo a senha) e gera o currículo do semestre.
 - 📅 **Períodos de matrícula:** abertura e encerramento pela secretaria, com ativação ou cancelamento automático das disciplinas.
 - 💵 **Integração com cobranças:** notificação ao sistema de cobranças quando o aluno confirma a matrícula.
@@ -206,6 +207,7 @@ Critérios de aceitação:
 - [x] Mostra 1ª opção e alternativas separadamente.
 - [x] Mostra a situação de cada matrícula (ativa, alternativa, cancelada pelo aluno, cancelada por falta de alunos).
 - [x] Mostra o total de créditos do semestre.
+- [x] O aluno também consulta os semestres anteriores, com a situação final de cada disciplina escolhida e a alternativa que assumiu o lugar de uma 1ª opção cancelada.
 
 #### 👩‍🏫 Professor
 
@@ -436,6 +438,7 @@ A API não guarda sessão (stateless). Os controllers obtêm o id do usuário pe
 | `GET` | `/api/student/semester` | Aluno | UC02 |
 | `GET` | `/api/student/offerings` | Aluno | UC02 |
 | `GET` | `/api/student/registration` (204 se ainda não se matriculou) | Aluno | UC05 |
+| `GET` | `/api/student/history` (todos os semestres, do mais recente ao mais antigo) | Aluno | UC05 |
 | `POST` | `/api/student/registration` | Aluno | UC03 |
 | `POST` | `/api/student/registration/enrollments` | Aluno | UC03 |
 | `DELETE` | `/api/student/registration/enrollments/{offeringId}` | Aluno | UC04 |
@@ -458,7 +461,7 @@ Erros seguem o formato RFC 9457 (`application/problem+json`), com a mensagem em 
 | v1 | 1 e 2 | [Casos de uso](docs/uml/v1/casos-de-uso.svg) · [Classes](docs/uml/v1/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v1/arquitetura.svg) | Modelo de análise e projeto estrutural. |
 | v2 | 3 | [Classes](docs/uml/v2/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v2/arquitetura.svg) | Login com JWT: `TokenService`, `InvalidCredentialsException`, `GlobalExceptionHandler`, `DataSeeder` e beans de JWT e CORS no `SecurityConfig`. Casos de uso sem alteração. |
 | v3 | 4 | [Classes](docs/uml/v3/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v3/arquitetura.svg) | Serviços implementados. Novos: `NotFoundException`, `CourseOffering.takeSeat()`, `Registration.activeOfferingIds()`, `ClockConfig`, DTOs de cadastro (`CourseRequest`, `ProgramRequest`, `PersonRequest`, `OfferingRequest`) e `OfferingView`. Rotas de listagem da secretaria. Front-end React no diagrama de arquitetura. Revisão de alinhamento com o código: consultas dos repositórios, campos dos DTOs, dependências de `PasswordEncoder`, `Clock` e `findAndModify`, `RequireRole`/`PortalLayout` e "Remember me" no front-end, índices `{unique}` e `Semester` lançando `BusinessRuleException`. Casos de uso sem alteração. |
-| v4 | 4 (ajustes) | [Classes](docs/uml/v4/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v4/arquitetura.svg) | Correção do currículo: `updateOffering` e `removeOffering` no `SecretaryController` e no `SemesterService`, consulta `existsByEnrollmentsOfferingId` no `RegistrationRepository`. Edição de cadastros: `updateProgram`, `updateCourse` e `updatePerson` no `SecretaryController` e no `AcademicRecordsService`, novo DTO `PersonUpdateRequest` (senha opcional). Exclusão segura na secretaria: novas consultas `existsByProfessorId`, `existsByCourseId` (`CourseOfferingRepository`), `existsByStudentId` (`RegistrationRepository`), `existsByProgramId` (`UserRepository`) e `findByCourseIds` (`ProgramRepository`); `AcademicRecordsService` passa a depender de `CourseOfferingRepository` e `RegistrationRepository`. Notas em `Registration`: prioridade das alternativas e alternativa como reserva (leitura final do "4 + 2"). Página pública `CalendarPage` (calendário acadêmico) no front-end, com o período de matrículas vindo do novo `PublicController` (`GET /api/public/registration-period`, sem login) e do DTO `RegistrationPeriodView`. `Registration.addEnrollment` e `cancelEnrollment` recebem a hora (`now`) do `Clock`. Casos de uso sem alteração. |
+| v4 | 4 (ajustes) | [Classes](docs/uml/v4/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v4/arquitetura.svg) | Histórico do aluno: rota `history` no `StudentRegistrationController` e no `RegistrationService`, DTOs `SemesterRecordView` e `CourseRecordView`, atributo `Enrollment.promoted`, consulta `findByStudentId`, página `HistoryPage`; o professor passa a ver só o semestre atual (`listByProfessor(professorId, semesterId)`). Correção do currículo: `updateOffering` e `removeOffering` no `SecretaryController` e no `SemesterService`, consulta `existsByEnrollmentsOfferingId` no `RegistrationRepository`. Edição de cadastros: `updateProgram`, `updateCourse` e `updatePerson` no `SecretaryController` e no `AcademicRecordsService`, novo DTO `PersonUpdateRequest` (senha opcional). Exclusão segura na secretaria: novas consultas `existsByProfessorId`, `existsByCourseId` (`CourseOfferingRepository`), `existsByStudentId` (`RegistrationRepository`), `existsByProgramId` (`UserRepository`) e `findByCourseIds` (`ProgramRepository`); `AcademicRecordsService` passa a depender de `CourseOfferingRepository` e `RegistrationRepository`. Notas em `Registration`: prioridade das alternativas e alternativa como reserva (leitura final do "4 + 2"). Página pública `CalendarPage` (calendário acadêmico) no front-end, com o período de matrículas vindo do novo `PublicController` (`GET /api/public/registration-period`, sem login) e do DTO `RegistrationPeriodView`. `Registration.addEnrollment` e `cancelEnrollment` recebem a hora (`now`) do `Clock`. Casos de uso sem alteração. |
 
 ---
 
@@ -500,7 +503,7 @@ Sem `MONGODB_URI`, o back-end tenta usar um MongoDB local (`mongodb://localhost:
 
 ### 🌴 Dados de exemplo e contas de demonstração
 
-Na primeira execução com o banco vazio, o sistema cria o semestre **Spring 2027** (matrículas de 23/11 a 11/12/2026), 2 cursos, 8 disciplinas ofertadas e as contas abaixo. A senha de todas é `sunshine87`.
+Na primeira execução com o banco vazio, o sistema cria o semestre **Spring 2027** (matrículas de 23/11 a 11/12/2026) com 8 disciplinas ofertadas, 2 cursos e as contas abaixo. Cria também o **Fall 2026**, já encerrado pelas mesmas regras do sistema, para os alunos terem histórico: LIN 101 foi cancelada (2 alunos) e a alternativa da Ana assumiu o lugar, a Keisha removeu LIN 101 durante o período e a alternativa do Marcus não foi necessária. A senha de todas as contas é `sunshine87`.
 
 | Perfil | Usuário | Nome |
 | :--- | :--- | :--- |
@@ -707,6 +710,8 @@ Na home ficam o cartão-postal "Greetings from Vice City", com o letreiro neon, 
 | <img src="docs/screenshots/secretary.jpg" alt="Tela de semestres da secretaria" width="420px"> | <img src="docs/screenshots/records.jpg" alt="Cadastros da secretaria" width="420px"> |
 | **Professor: disciplinas e lista de alunos** | **Site público: calendário acadêmico** |
 | <img src="docs/screenshots/professor.jpg" alt="Tela do professor" width="420px"> | <img src="docs/screenshots/calendar.jpg" alt="Calendário acadêmico com o período de matrículas do PalmNet" width="420px"> |
+| **Aluno: histórico acadêmico** | |
+| <img src="docs/screenshots/history.jpg" alt="Histórico acadêmico da aluna, com a alternativa promovida" width="420px"> | |
 
 ---
 
@@ -720,9 +725,9 @@ cd backend
 ```
 *Ferramentas: JUnit 5, AssertJ e Spring Boot Test.* Os testes não usam o MongoDB Atlas nem precisam de internet: os de integração rodam com o perfil `test` (`src/test/resources/application-test.properties`) e simulam os repositórios.
 
-Os testes automatizados (54) cobrem:
+Os testes automatizados (55) cobrem:
 - **Domínio:** limites de 4 + 2, disciplina repetida, prioridade de uma nova alternativa após cancelamento, cancelamento liberando a vaga, confirmação com exatamente 4 primeiras opções, mínimo de 3 e máximo de 60 alunos e o período de matrículas.
-- **Matrícula (`RegistrationService`):** reserva das 4 vagas e uma notificação à cobrança; disciplina lotada devolvendo as vagas já reservadas; matrícula e cancelamento fora do período; segunda matrícula no mesmo semestre; cancelamento liberando vaga e atualizando a cobrança; datas de inscrição e cancelamento vindas do `Clock`.
+- **Matrícula (`RegistrationService`):** reserva das 4 vagas e uma notificação à cobrança; disciplina lotada devolvendo as vagas já reservadas; matrícula e cancelamento fora do período; segunda matrícula no mesmo semestre; cancelamento liberando vaga e atualizando a cobrança; datas de inscrição e cancelamento vindas do `Clock`; histórico com os semestres do mais recente ao mais antigo, a situação de cada escolha, a alternativa promovida e os créditos.
 - **Currículo e encerramento (`SemesterService`):** correção e retirada de disciplina ofertada sem alunos, disciplina já escolhida mantida no currículo, currículo congelado após o encerramento, oferta de outro semestre; mínimo de 3 alunos, alternativa assumindo a vaga de uma 1ª opção cancelada, alternativa descartada quando não é necessária, encerramento duplicado.
 - **Cadastros (`AcademicRecordsService`):** edição de aluno mantendo a senha quando o campo fica vazio, redefinição de senha do professor, usuário ou código de disciplina já usados por outro registro, conta da secretaria não editável, curso com a lista de disciplinas substituída; exclusão recusada para aluno com matrícula, professor com disciplina no currículo, conta da secretaria, curso com alunos e disciplina ofertada; disciplina excluída sai dos cursos.
 - **Login:** senha correta, senha errada e usuário inexistente com a mesma mensagem.

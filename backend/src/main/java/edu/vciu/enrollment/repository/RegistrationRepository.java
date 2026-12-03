@@ -11,6 +11,8 @@ public interface RegistrationRepository extends MongoRepository<Registration, St
 
     List<Registration> findBySemesterId(String semesterId);
 
+    List<Registration> findByStudentId(String studentId);
+
     List<Registration> findByEnrollmentsOfferingId(String offeringId);
 
     boolean existsByStudentId(String studentId);

@@ -2,13 +2,17 @@ package edu.vciu.enrollment.service;
 
 import edu.vciu.enrollment.billing.BillingNotification;
 import edu.vciu.enrollment.billing.BillingNotifier;
+import edu.vciu.enrollment.dto.CourseRecordView;
 import edu.vciu.enrollment.dto.OfferingView;
 import edu.vciu.enrollment.dto.RegistrationRequest;
+import edu.vciu.enrollment.dto.SemesterRecordView;
 import edu.vciu.enrollment.exception.BusinessRuleException;
 import edu.vciu.enrollment.exception.NotFoundException;
 import edu.vciu.enrollment.model.CourseOffering;
 import edu.vciu.enrollment.model.Enrollment;
+import edu.vciu.enrollment.model.EnrollmentStatus;
 import edu.vciu.enrollment.model.EnrollmentType;
+import edu.vciu.enrollment.model.OfferingStatus;
 import edu.vciu.enrollment.model.Registration;
 import edu.vciu.enrollment.model.Semester;
 import edu.vciu.enrollment.repository.RegistrationRepository;
@@ -16,7 +20,11 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
@@ -121,6 +129,47 @@ public class RegistrationService {
     public Optional<Registration> findCurrent(String studentId) {
         Semester semester = semesterService.findCurrent();
         return registrationRepository.findByStudentIdAndSemesterId(studentId, semester.getId());
+    }
+
+    /**
+     * Histórico do aluno: every semester the student registered for, newest first, with each choice
+     * and what happened to it (enrolled, removed, course cancelled, alternate not needed).
+     */
+    public List<SemesterRecordView> history(String studentId) {
+        Map<String, Registration> bySemester = registrationRepository.findByStudentId(studentId).stream()
+                .collect(Collectors.toMap(Registration::getSemesterId, Function.identity()));
+        List<String> offeringIds = bySemester.values().stream()
+                .flatMap(registration -> registration.getEnrollments().stream())
+                .map(Enrollment::getOfferingId)
+                .distinct()
+                .toList();
+        Map<String, OfferingView> offerings = courseOfferingService.viewsOf(offeringIds).stream()
+                .collect(Collectors.toMap(OfferingView::id, Function.identity()));
+        return semesterService.listAll().stream()
+                .filter(semester -> bySemester.containsKey(semester.getId()))
+                .map(semester -> semesterRecord(semester, bySemester.get(semester.getId()), offerings))
+                .toList();
+    }
+
+    private SemesterRecordView semesterRecord(Semester semester, Registration registration, Map<String, OfferingView> offerings) {
+        // In the order the student made the choices, so a promoted alternate stays where it was picked.
+        List<CourseRecordView> courses = registration.getEnrollments().stream()
+                .map(enrollment -> {
+                    OfferingView offering = offerings.get(enrollment.getOfferingId());
+                    return offering == null ? null : new CourseRecordView(offering.id(), offering.courseCode(),
+                            offering.courseName(), offering.credits(), offering.professorName(), offering.schedule(),
+                            enrollment.getType(), enrollment.getPriority(), enrollment.isPromoted(), enrollment.getStatus(),
+                            offering.status());
+                })
+                .filter(Objects::nonNull)
+                .toList();
+        int credits = courses.stream()
+                .filter(c -> c.type() == EnrollmentType.PRIMARY && c.status() == EnrollmentStatus.ACTIVE
+                        && c.offeringStatus() != OfferingStatus.CANCELLED)
+                .mapToInt(CourseRecordView::credits)
+                .sum();
+        boolean closed = semester.getRegistrationPeriod() != null && semester.getRegistrationPeriod().isClosed();
+        return new SemesterRecordView(semester.getId(), semester.getName(), closed, registration.getConfirmedAt(), credits, courses);
     }
 
     private Semester openSemester() {

@@ -10,6 +10,7 @@ public class Enrollment {
     private EnrollmentType type;
     private int priority;
     private EnrollmentStatus status;
+    private boolean promoted;
     private LocalDateTime enrolledAt;
     private LocalDateTime cancelledAt;
 
@@ -46,6 +47,7 @@ public class Enrollment {
             throw new BusinessRuleException("Only alternates can be promoted.");
         }
         type = EnrollmentType.PRIMARY;
+        promoted = true;
     }
 
     public void discard() {
@@ -74,5 +76,10 @@ public class Enrollment {
 
     public LocalDateTime getCancelledAt() {
         return cancelledAt;
+    }
+
+    /** True for a first choice that started as an alternate. */
+    public boolean isPromoted() {
+        return promoted;
     }
 }

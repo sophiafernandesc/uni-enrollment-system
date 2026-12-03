@@ -4,7 +4,10 @@ import { Icon } from './Icon.jsx'
 import { Logo } from './Logo.jsx'
 
 const MENU = {
-  STUDENT: [{ to: '/student', label: 'Registration', icon: 'book' }],
+  STUDENT: [
+    { to: '/student', label: 'Registration', icon: 'book' },
+    { to: '/student/history', label: 'Academic history', icon: 'history' },
+  ],
   PROFESSOR: [{ to: '/professor', label: 'My courses', icon: 'users' }],
   SECRETARY: [
     { to: '/secretary', label: 'Semesters', icon: 'calendar' },

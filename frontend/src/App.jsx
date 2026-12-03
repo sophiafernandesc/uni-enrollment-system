@@ -15,6 +15,7 @@ import { ProfessorPage } from './pages/professor/ProfessorPage.jsx'
 import { ProgramsPage } from './pages/ProgramsPage.jsx'
 import { RecordsPage } from './pages/secretary/RecordsPage.jsx'
 import { SemesterPage } from './pages/secretary/SemesterPage.jsx'
+import { HistoryPage } from './pages/student/HistoryPage.jsx'
 import { RegistrationPage } from './pages/student/RegistrationPage.jsx'
 
 function portal(role, page) {
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="/athletics" element={<AthleticsPage />} />
         <Route path="/login" element={session ? <Navigate to={HOME_BY_ROLE[session.role]} replace /> : <LoginPage />} />
         <Route path="/student" element={portal('STUDENT', <RegistrationPage />)} />
+        <Route path="/student/history" element={portal('STUDENT', <HistoryPage />)} />
         <Route path="/professor" element={portal('PROFESSOR', <ProfessorPage />)} />
         <Route path="/secretary" element={portal('SECRETARY', <SemesterPage />)} />
         <Route path="/secretary/records" element={portal('SECRETARY', <RecordsPage />)} />

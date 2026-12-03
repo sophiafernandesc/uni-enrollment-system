@@ -37,7 +37,7 @@ export function ProfessorPage() {
     <>
       <div className="page-title">
         <h1>My courses</h1>
-        <p>Courses you teach and the students enrolled in each one. Alternates appear only if they replace a cancelled course.</p>
+        <p>Courses you teach this semester and the students enrolled in each one. Alternates appear only if they replace a cancelled course.</p>
       </div>
       <Notice message={message} />
       <div className="split wide-side">

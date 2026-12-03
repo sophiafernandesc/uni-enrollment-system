@@ -51,9 +51,9 @@ public class CourseOfferingService {
         return courseOfferingRepository.findBySemesterId(semesterId);
     }
 
-    /** UC06 — Courses taught by the professor. */
-    public List<CourseOffering> listByProfessor(String professorId) {
-        return courseOfferingRepository.findByProfessorId(professorId);
+    /** UC06 — Courses the professor teaches in the semester. */
+    public List<CourseOffering> listByProfessor(String professorId, String semesterId) {
+        return courseOfferingRepository.findByProfessorIdAndSemesterId(professorId, semesterId);
     }
 
     /** UC06 — Consultar alunos matriculados. Only the professor who teaches the course may see it. */
@@ -107,6 +107,11 @@ public class CourseOfferingService {
             throw new NotFoundException("This course is not offered this semester.");
         }
         return offering;
+    }
+
+    /** Course and professor names for the given offerings. */
+    public List<OfferingView> viewsOf(List<String> offeringIds) {
+        return toViews(courseOfferingRepository.findAllById(offeringIds));
     }
 
     public int totalCredits(List<String> offeringIds) {

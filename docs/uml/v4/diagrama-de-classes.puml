@@ -129,6 +129,7 @@ package "model" {
     - status : EnrollmentStatus
     - enrolledAt : LocalDateTime
     - cancelledAt : LocalDateTime
+    - promoted : boolean
     + isActive() : boolean
     + cancel(now : LocalDateTime) : void
     + markCourseCancelled() : void

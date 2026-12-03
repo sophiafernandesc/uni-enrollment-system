@@ -3,6 +3,7 @@ package edu.vciu.enrollment.controller;
 import edu.vciu.enrollment.dto.EnrollmentRequest;
 import edu.vciu.enrollment.dto.OfferingView;
 import edu.vciu.enrollment.dto.RegistrationRequest;
+import edu.vciu.enrollment.dto.SemesterRecordView;
 import edu.vciu.enrollment.model.Registration;
 import edu.vciu.enrollment.model.Semester;
 import edu.vciu.enrollment.service.CourseOfferingService;
@@ -55,6 +56,12 @@ public class StudentRegistrationController {
         return registrationService.findCurrent(auth.getName())
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    /** Every semester the student registered for, newest first. */
+    @GetMapping("/history")
+    public List<SemesterRecordView> history(Authentication auth) {
+        return registrationService.history(auth.getName());
     }
 
     @PostMapping("/registration")

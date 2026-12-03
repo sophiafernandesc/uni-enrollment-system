@@ -8,7 +8,7 @@ public interface CourseOfferingRepository extends MongoRepository<CourseOffering
 
     List<CourseOffering> findBySemesterId(String semesterId);
 
-    List<CourseOffering> findByProfessorId(String professorId);
+    List<CourseOffering> findByProfessorIdAndSemesterId(String professorId, String semesterId);
 
     boolean existsByProfessorId(String professorId);
 

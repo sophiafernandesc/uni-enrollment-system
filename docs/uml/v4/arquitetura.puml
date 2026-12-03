@@ -46,6 +46,7 @@ package "frontend (React + Vite)" as FE {
   class NotFoundPage <<página pública>>
   class "content/*.js" as Content <<textos do site>>
   class RegistrationPage <<aluno>>
+  class HistoryPage <<aluno>>
   class ProfessorPage <<professor>>
   class SemesterPage <<secretaria>>
   class RecordsPage <<secretaria>>
@@ -67,6 +68,7 @@ package "controller (REST /api)" as CTRL {
     + register(auth : Authentication, request : RegistrationRequest) : Registration
     + addEnrollment(auth : Authentication, request : EnrollmentRequest) : Registration
     + cancelEnrollment(auth : Authentication, offeringId : String) : Registration
+    + history(auth : Authentication) : List<SemesterRecordView>
   }
   class ProfessorController {
     + myOfferings(auth : Authentication) : List<OfferingView>
@@ -99,10 +101,12 @@ package "service" {
     + addEnrollment(studentId : String, offeringId : String, type : EnrollmentType) : Registration
     + cancelEnrollment(studentId : String, offeringId : String) : Registration
     + findCurrent(studentId : String) : Optional<Registration>
+    + history(studentId : String) : List<SemesterRecordView>
   }
   class CourseOfferingService {
     + listBySemester(semesterId : String) : List<CourseOffering>
-    + listByProfessor(professorId : String) : List<CourseOffering>
+    + listByProfessor(professorId : String, semesterId : String) : List<CourseOffering>
+    + viewsOf(offeringIds : List<String>) : List<OfferingView>
     + listStudents(offeringId : String, professorId : String) : List<Student>
     + reserveSeat(offeringId : String) : boolean
     + releaseSeat(offeringId : String) : void
@@ -153,13 +157,14 @@ package "repository (Spring Data MongoDB)" as REPO {
   interface SemesterRepository
   interface CourseOfferingRepository {
     + findBySemesterId(semesterId : String) : List<CourseOffering>
-    + findByProfessorId(professorId : String) : List<CourseOffering>
+    + findByProfessorIdAndSemesterId(professorId : String, semesterId : String) : List<CourseOffering>
     + existsByProfessorId(professorId : String) : boolean
     + existsByCourseId(courseId : String) : boolean
   }
   interface RegistrationRepository {
     + findByStudentIdAndSemesterId(studentId : String, semesterId : String) : Optional<Registration>
     + findBySemesterId(semesterId : String) : List<Registration>
+    + findByStudentId(studentId : String) : List<Registration>
     + findByEnrollmentsOfferingId(offeringId : String) : List<Registration>
     + existsByEnrollmentsOfferingId(offeringId : String) : boolean
     + existsByStudentId(studentId : String) : boolean
@@ -237,6 +242,22 @@ package "dto" {
     programId : String
     department : String
   }
+  class SemesterRecordView <<record>> {
+    semesterId, semesterName : String
+    registrationClosed : boolean
+    confirmedAt : LocalDateTime
+    credits : int
+    courses : List<CourseRecordView>
+  }
+  class CourseRecordView <<record>> {
+    offeringId, courseCode, courseName : String
+    credits, priority : int
+    professorName, schedule : String
+    type : EnrollmentType
+    promoted : boolean
+    status : EnrollmentStatus
+    offeringStatus : OfferingStatus
+  }
   class OfferingView <<record>> {
     id, semesterId, courseId : String
     courseCode, courseName : String
@@ -300,6 +321,7 @@ CampusesPage ..> Content
 AthleticsPage ..> Content
 CalendarPage ..> Content : calendar.js
 App ..> RegistrationPage
+App ..> HistoryPage
 App ..> ProfessorPage
 App ..> SemesterPage
 App ..> RecordsPage
@@ -311,6 +333,7 @@ RequireRole ..> AuthProvider : sessão e papel
 PortalLayout ..> AuthProvider : logout
 LoginPage ..> AuthProvider : login
 RegistrationPage ..> ApiClient
+HistoryPage ..> ApiClient
 ProfessorPage ..> ApiClient
 SemesterPage ..> ApiClient
 RecordsPage ..> ApiClient
@@ -327,6 +350,7 @@ StudentRegistrationController ..> RegistrationService
 StudentRegistrationController ..> CourseOfferingService
 StudentRegistrationController ..> SemesterService
 ProfessorController ..> CourseOfferingService
+ProfessorController ..> SemesterService : semestre atual
 SecretaryController ..> SemesterService
 SecretaryController ..> AcademicRecordsService
 SecretaryController ..> CourseOfferingService
@@ -369,4 +393,5 @@ CTRL ..> "dto" : usa
 SecurityConfig ..> CTRL : valida JWT e papel
 GlobalExceptionHandler ..> CTRL : trata erros
 DataSeeder ..> REPO : dados de exemplo
+DataSeeder ..> SemesterService : encerra Fall 2026
 @enduml

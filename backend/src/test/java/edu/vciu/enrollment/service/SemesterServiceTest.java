@@ -91,6 +91,7 @@ class SemesterServiceTest {
         assertThat(byOffering.get("fre150").getStatus()).isEqualTo(EnrollmentStatus.COURSE_CANCELLED);
         assertThat(byOffering.get("lin101").getStatus()).isEqualTo(EnrollmentStatus.COURSE_CANCELLED);
         assertThat(byOffering.get("int230").getType()).isEqualTo(EnrollmentType.PRIMARY);
+        assertThat(byOffering.get("int230").isPromoted()).isTrue();
         assertThat(byOffering.get("int230").getStatus()).isEqualTo(EnrollmentStatus.ACTIVE);
         assertThat(int230.getEnrolledCount()).isEqualTo(11);
     }
