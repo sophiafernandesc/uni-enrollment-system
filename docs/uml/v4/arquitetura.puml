@@ -83,6 +83,8 @@ package "controller (REST /api)" as CTRL {
     + createSemester(request : SemesterRequest) : Semester
     + listOfferings(semesterId : String) : List<OfferingView>
     + generateCurriculum(semesterId : String, offerings : List<OfferingRequest>) : List<OfferingView>
+    + updateOffering(semesterId : String, offeringId : String, request : OfferingRequest) : OfferingView
+    + removeOffering(semesterId : String, offeringId : String) : void
     + definePeriod(semesterId : String, request : PeriodRequest) : Semester
     + closeRegistration(semesterId : String) : Semester
   }
@@ -115,6 +117,8 @@ package "service" {
     + find(semesterId : String) : Semester
     + findCurrent() : Semester
     + generateCurriculum(semesterId : String, offerings : List<OfferingRequest>) : List<CourseOffering>
+    + updateOffering(semesterId : String, offeringId : String, request : OfferingRequest) : CourseOffering
+    + removeOffering(semesterId : String, offeringId : String) : void
     + definePeriod(semesterId : String, start : LocalDateTime, end : LocalDateTime) : Semester
     + closeRegistration(semesterId : String) : Semester
   }
@@ -157,6 +161,7 @@ package "repository (Spring Data MongoDB)" as REPO {
     + findByStudentIdAndSemesterId(studentId : String, semesterId : String) : Optional<Registration>
     + findBySemesterId(semesterId : String) : List<Registration>
     + findByEnrollmentsOfferingId(offeringId : String) : List<Registration>
+    + existsByEnrollmentsOfferingId(offeringId : String) : boolean
     + existsByStudentId(studentId : String) : boolean
   }
   interface BillingNotificationRepository

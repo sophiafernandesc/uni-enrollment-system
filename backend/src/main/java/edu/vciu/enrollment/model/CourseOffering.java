@@ -63,12 +63,24 @@ public class CourseOffering {
         return courseId;
     }
 
+    public void setCourseId(String courseId) {
+        this.courseId = courseId;
+    }
+
     public String getProfessorId() {
         return professorId;
     }
 
+    public void setProfessorId(String professorId) {
+        this.professorId = professorId;
+    }
+
     public String getSchedule() {
         return schedule;
+    }
+
+    public void setSchedule(String schedule) {
+        this.schedule = schedule;
     }
 
     public int getEnrolledCount() {

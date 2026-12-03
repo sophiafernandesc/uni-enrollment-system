@@ -77,19 +77,60 @@ public class SemesterService {
 
     /** UC07 — Gerar currículo do semestre: the course offerings and who teaches each one. */
     public List<CourseOffering> generateCurriculum(String semesterId, List<OfferingRequest> offerings) {
-        Semester semester = find(semesterId);
-        if (isClosed(semester)) {
-            throw new BusinessRuleException("Registration for " + semester.getName() + " is closed. The curriculum can no longer change.");
-        }
+        requireOpenCurriculum(find(semesterId));
         List<CourseOffering> created = offerings.stream().map(request -> {
-            courseRepository.findById(request.courseId())
-                    .orElseThrow(() -> new BusinessRuleException("Choose a course from the catalog."));
-            userRepository.findById(request.professorId())
-                    .filter(user -> user.getRole() == Role.PROFESSOR)
-                    .orElseThrow(() -> new BusinessRuleException("Choose a professor to teach the course."));
+            requireCourseAndProfessor(request);
             return new CourseOffering(semesterId, request.courseId(), request.professorId(), request.schedule().trim());
         }).toList();
         return courseOfferingRepository.saveAll(created);
+    }
+
+    /**
+     * UC07 — Fixes an offering in the curriculum. The professor and schedule can always change before
+     * registration closes; the course can only be swapped while no student has chosen it.
+     */
+    public CourseOffering updateOffering(String semesterId, String offeringId, OfferingRequest request) {
+        requireOpenCurriculum(find(semesterId));
+        CourseOffering offering = offeringIn(semesterId, offeringId);
+        if (!offering.getCourseId().equals(request.courseId()) && registrationRepository.existsByEnrollmentsOfferingId(offeringId)) {
+            throw new BusinessRuleException("Students already chose this course, so it cannot be swapped for another. "
+                    + "Change the professor or schedule, or add the other course to the curriculum.");
+        }
+        requireCourseAndProfessor(request);
+        offering.setCourseId(request.courseId());
+        offering.setProfessorId(request.professorId());
+        offering.setSchedule(request.schedule().trim());
+        return courseOfferingRepository.save(offering);
+    }
+
+    /** UC07 — Takes an offering out of the curriculum while no student has chosen it. */
+    public void removeOffering(String semesterId, String offeringId) {
+        requireOpenCurriculum(find(semesterId));
+        CourseOffering offering = offeringIn(semesterId, offeringId);
+        if (registrationRepository.existsByEnrollmentsOfferingId(offeringId)) {
+            throw new BusinessRuleException("Students already chose this course, so it cannot be removed from the curriculum.");
+        }
+        courseOfferingRepository.delete(offering);
+    }
+
+    private void requireOpenCurriculum(Semester semester) {
+        if (isClosed(semester)) {
+            throw new BusinessRuleException("Registration for " + semester.getName() + " is closed. The curriculum can no longer change.");
+        }
+    }
+
+    private void requireCourseAndProfessor(OfferingRequest request) {
+        courseRepository.findById(request.courseId())
+                .orElseThrow(() -> new BusinessRuleException("Choose a course from the catalog."));
+        userRepository.findById(request.professorId())
+                .filter(user -> user.getRole() == Role.PROFESSOR)
+                .orElseThrow(() -> new BusinessRuleException("Choose a professor to teach the course."));
+    }
+
+    private CourseOffering offeringIn(String semesterId, String offeringId) {
+        return courseOfferingRepository.findById(offeringId)
+                .filter(offering -> offering.getSemesterId().equals(semesterId))
+                .orElseThrow(() -> new NotFoundException("Course offering not found."));
     }
 
     /** UC12 — Definir período de matrículas. */

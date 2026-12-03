@@ -130,6 +130,7 @@ table.grid tr:nth-child(even) td { background: #f8fafb; }
 table.grid tr.selected td { background: #fff8f0; }
 table.grid td.row-action { width: 1%; white-space: nowrap; }
 table.grid td.row-action .actions { flex-wrap: nowrap; justify-content: flex-end; }
+table.grid td.row-action.stack .actions { flex-direction: column; align-items: stretch; gap: 4px; }
 table.grid td.nowrap { white-space: nowrap; }
 .code { font: 600 .74rem/1 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--muted); }
 

@@ -4,14 +4,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import edu.vciu.enrollment.dto.OfferingRequest;
 import edu.vciu.enrollment.exception.BusinessRuleException;
+import edu.vciu.enrollment.exception.NotFoundException;
+import edu.vciu.enrollment.model.Course;
 import edu.vciu.enrollment.model.CourseOffering;
 import edu.vciu.enrollment.model.Enrollment;
 import edu.vciu.enrollment.model.EnrollmentStatus;
 import edu.vciu.enrollment.model.EnrollmentType;
 import edu.vciu.enrollment.model.OfferingStatus;
+import edu.vciu.enrollment.model.Professor;
 import edu.vciu.enrollment.model.Registration;
 import edu.vciu.enrollment.model.Semester;
 import edu.vciu.enrollment.repository.CourseOfferingRepository;
@@ -36,8 +42,10 @@ class SemesterServiceTest {
     private final SemesterRepository semesterRepository = mock(SemesterRepository.class);
     private final CourseOfferingRepository courseOfferingRepository = mock(CourseOfferingRepository.class);
     private final RegistrationRepository registrationRepository = mock(RegistrationRepository.class);
+    private final CourseRepository courseRepository = mock(CourseRepository.class);
+    private final UserRepository userRepository = mock(UserRepository.class);
     private final SemesterService service = new SemesterService(semesterRepository, courseOfferingRepository,
-            registrationRepository, mock(CourseRepository.class), mock(UserRepository.class), Clock.systemDefaultZone());
+            registrationRepository, courseRepository, userRepository, Clock.systemDefaultZone());
 
     private final Semester spring = new Semester("Spring 2027");
     // ENG 101 runs with exactly 3 students, FRE 150 (2) and LIN 101 (1) are cancelled, INT 230 has room.
@@ -113,6 +121,55 @@ class SemesterServiceTest {
     private static Map<String, Enrollment> byOffering(Registration registration) {
         return registration.getEnrollments().stream()
                 .collect(Collectors.toMap(Enrollment::getOfferingId, e -> e));
+    }
+
+    @Test
+    void anOfferingNobodyChoseCanBeFixedOrRemoved() {
+        when(courseOfferingRepository.findById("lin101")).thenReturn(Optional.of(lin101));
+        when(courseOfferingRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(courseRepository.findById("course-spa210")).thenReturn(Optional.of(new Course("SPA 210", "Spanish Conversation", 4)));
+        when(userRepository.findById("p2")).thenReturn(Optional.of(new Professor("Rafael Ortega", "rafael.ortega", "hash", "Languages")));
+
+        service.updateOffering("spring", "lin101", new OfferingRequest("course-spa210", "p2", " Tue/Thu 11:00 "));
+
+        assertThat(lin101.getCourseId()).isEqualTo("course-spa210");
+        assertThat(lin101.getProfessorId()).isEqualTo("p2");
+        assertThat(lin101.getSchedule()).isEqualTo("Tue/Thu 11:00");
+
+        service.removeOffering("spring", "lin101");
+        verify(courseOfferingRepository).delete(lin101);
+    }
+
+    @Test
+    void anOfferingStudentsChoseKeepsItsCourseAndStays() {
+        when(courseOfferingRepository.findById("eng101")).thenReturn(Optional.of(eng101));
+        when(registrationRepository.existsByEnrollmentsOfferingId("eng101")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.updateOffering("spring", "eng101", new OfferingRequest("course-spa210", "p1", "Mon/Wed 9:00")))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> service.removeOffering("spring", "eng101"))
+                .isInstanceOf(BusinessRuleException.class);
+        verify(courseOfferingRepository, never()).delete(any());
+    }
+
+    @Test
+    void theCurriculumIsFrozenAfterRegistrationCloses() {
+        spring.closeRegistration();
+        when(courseOfferingRepository.findById("lin101")).thenReturn(Optional.of(lin101));
+
+        assertThatThrownBy(() -> service.removeOffering("spring", "lin101"))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void anOfferingFromAnotherSemesterIsNotFound() {
+        when(courseOfferingRepository.findById("lin101")).thenReturn(Optional.of(lin101));
+        Semester fall = new Semester("Fall 2027");
+        ReflectionTestUtils.setField(fall, "id", "fall");
+        when(semesterRepository.findById("fall")).thenReturn(Optional.of(fall));
+
+        assertThatThrownBy(() -> service.removeOffering("fall", "lin101"))
+                .isInstanceOf(NotFoundException.class);
     }
 
     private static CourseOffering offering(String id, int students) {

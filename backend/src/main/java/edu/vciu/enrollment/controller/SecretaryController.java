@@ -135,6 +135,18 @@ public class SecretaryController {
         return courseOfferingService.toViews(semesterService.generateCurriculum(semesterId, offerings));
     }
 
+    @PutMapping("/semesters/{semesterId}/offerings/{offeringId}")
+    public OfferingView updateOffering(@PathVariable String semesterId, @PathVariable String offeringId,
+                                       @Valid @RequestBody OfferingRequest request) {
+        return courseOfferingService.toViews(List.of(semesterService.updateOffering(semesterId, offeringId, request))).getFirst();
+    }
+
+    @DeleteMapping("/semesters/{semesterId}/offerings/{offeringId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeOffering(@PathVariable String semesterId, @PathVariable String offeringId) {
+        semesterService.removeOffering(semesterId, offeringId);
+    }
+
     @PutMapping("/semesters/{semesterId}/registration-period")
     public Semester definePeriod(@PathVariable String semesterId, @Valid @RequestBody PeriodRequest request) {
         return semesterService.definePeriod(semesterId, request.start(), request.end());
