@@ -114,8 +114,8 @@ package "model" {
     - semesterId : String
     - enrollments : List<Enrollment>
     - confirmedAt : LocalDateTime
-    + addEnrollment(offeringId : String, type : EnrollmentType) : Enrollment
-    + cancelEnrollment(offeringId : String) : Enrollment
+    + addEnrollment(offeringId : String, type : EnrollmentType, now : LocalDateTime) : Enrollment
+    + cancelEnrollment(offeringId : String, now : LocalDateTime) : Enrollment
     + countActive(type : EnrollmentType) : int
     + hasActiveEnrollment(offeringId : String) : boolean
     + activeOfferingIds(type : EnrollmentType) : List<String>

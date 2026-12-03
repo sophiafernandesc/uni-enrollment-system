@@ -2,9 +2,11 @@ package edu.vciu.enrollment;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
-// Index creation and demo data are off so the context starts without a MongoDB server.
-@SpringBootTest(properties = {"spring.data.mongodb.auto-index-creation=false", "app.seed.enabled=false"})
+// The test profile (application-test.properties) keeps the context away from Atlas and off the demo data.
+@SpringBootTest
+@ActiveProfiles("test")
 class EnrollmentApplicationTests {
 
     @Test

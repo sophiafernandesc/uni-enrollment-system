@@ -37,6 +37,7 @@ class RegistrationServiceTest {
     private static final ZoneId ZONE = ZoneId.of("America/New_York");
     private static final LocalDateTime DURING_PERIOD = LocalDateTime.of(2026, 11, 30, 10, 0);
     private static final LocalDateTime AFTER_PERIOD = LocalDateTime.of(2026, 12, 12, 10, 0);
+    private static final LocalDateTime NOW = DURING_PERIOD;
 
     private final RegistrationRepository registrationRepository = mock(RegistrationRepository.class);
     private final CourseOfferingService courseOfferingService = mock(CourseOfferingService.class);
@@ -143,6 +144,19 @@ class RegistrationServiceTest {
         verify(billingNotifier, never()).notifyRegistration(any());
     }
 
+    @Test
+    void enrollmentAndCancellationTimesComeFromTheClock() {
+        Registration registered = service(DURING_PERIOD).register("ana", fourPlusOne);
+        assertThat(registered.getConfirmedAt()).isEqualTo(DURING_PERIOD);
+        assertThat(registered.getEnrollments()).allSatisfy(e -> assertThat(e.getEnrolledAt()).isEqualTo(DURING_PERIOD));
+
+        LocalDateTime later = LocalDateTime.of(2026, 12, 1, 15, 30);
+        when(registrationRepository.findByStudentIdAndSemesterId("ana", "spring")).thenReturn(Optional.of(registered));
+        Registration cancelled = service(later).cancelEnrollment("ana", "o1");
+
+        assertThat(cancelled.getEnrollments().getFirst().getCancelledAt()).isEqualTo(later);
+    }
+
     private RegistrationService service(LocalDateTime now) {
         Clock clock = Clock.fixed(now.atZone(ZONE).toInstant(), ZONE);
         return new RegistrationService(registrationRepository, courseOfferingService, semesterService, billingNotifier, clock);
@@ -150,8 +164,8 @@ class RegistrationServiceTest {
 
     private static Registration confirmedRegistration() {
         Registration registration = new Registration("ana", "spring");
-        List.of("o1", "o2", "o3", "o4").forEach(id -> registration.addEnrollment(id, EnrollmentType.PRIMARY));
-        registration.addEnrollment("o5", EnrollmentType.ALTERNATE);
+        List.of("o1", "o2", "o3", "o4").forEach(id -> registration.addEnrollment(id, EnrollmentType.PRIMARY, NOW));
+        registration.addEnrollment("o5", EnrollmentType.ALTERNATE, NOW);
         return registration;
     }
 

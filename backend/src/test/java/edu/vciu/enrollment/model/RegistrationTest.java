@@ -9,13 +9,15 @@ import org.junit.jupiter.api.Test;
 
 class RegistrationTest {
 
+    private static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 30, 10, 0);
+
     private final Registration registration = new Registration("student-1", "spring-2027");
 
     @Test
     void acceptsFourFirstChoicesAndTwoAlternates() {
         addPrimaries(4);
-        registration.addEnrollment("alt-1", EnrollmentType.ALTERNATE);
-        registration.addEnrollment("alt-2", EnrollmentType.ALTERNATE);
+        registration.addEnrollment("alt-1", EnrollmentType.ALTERNATE, NOW);
+        registration.addEnrollment("alt-2", EnrollmentType.ALTERNATE, NOW);
 
         assertThat(registration.countActive(EnrollmentType.PRIMARY)).isEqualTo(4);
         assertThat(registration.countActive(EnrollmentType.ALTERNATE)).isEqualTo(2);
@@ -25,44 +27,44 @@ class RegistrationTest {
     void rejectsAFifthFirstChoice() {
         addPrimaries(4);
 
-        assertThatThrownBy(() -> registration.addEnrollment("primary-5", EnrollmentType.PRIMARY))
+        assertThatThrownBy(() -> registration.addEnrollment("primary-5", EnrollmentType.PRIMARY, NOW))
                 .isInstanceOf(BusinessRuleException.class);
     }
 
     @Test
     void rejectsAThirdAlternate() {
-        registration.addEnrollment("alt-1", EnrollmentType.ALTERNATE);
-        registration.addEnrollment("alt-2", EnrollmentType.ALTERNATE);
+        registration.addEnrollment("alt-1", EnrollmentType.ALTERNATE, NOW);
+        registration.addEnrollment("alt-2", EnrollmentType.ALTERNATE, NOW);
 
-        assertThatThrownBy(() -> registration.addEnrollment("alt-3", EnrollmentType.ALTERNATE))
+        assertThatThrownBy(() -> registration.addEnrollment("alt-3", EnrollmentType.ALTERNATE, NOW))
                 .isInstanceOf(BusinessRuleException.class);
     }
 
     @Test
     void rejectsTheSameCourseTwice() {
-        registration.addEnrollment("eng-101", EnrollmentType.PRIMARY);
+        registration.addEnrollment("eng-101", EnrollmentType.PRIMARY, NOW);
 
-        assertThatThrownBy(() -> registration.addEnrollment("eng-101", EnrollmentType.ALTERNATE))
+        assertThatThrownBy(() -> registration.addEnrollment("eng-101", EnrollmentType.ALTERNATE, NOW))
                 .isInstanceOf(BusinessRuleException.class);
     }
 
     @Test
     void cancellingFreesTheSlot() {
         addPrimaries(4);
-        registration.cancelEnrollment("primary-1");
+        registration.cancelEnrollment("primary-1", NOW);
 
-        registration.addEnrollment("primary-5", EnrollmentType.PRIMARY);
+        registration.addEnrollment("primary-5", EnrollmentType.PRIMARY, NOW);
 
         assertThat(registration.countActive(EnrollmentType.PRIMARY)).isEqualTo(4);
     }
 
     @Test
     void aNewAlternateGoesAfterTheRemainingOne() {
-        registration.addEnrollment("alt-1", EnrollmentType.ALTERNATE);
-        registration.addEnrollment("alt-2", EnrollmentType.ALTERNATE);
-        registration.cancelEnrollment("alt-1");
+        registration.addEnrollment("alt-1", EnrollmentType.ALTERNATE, NOW);
+        registration.addEnrollment("alt-2", EnrollmentType.ALTERNATE, NOW);
+        registration.cancelEnrollment("alt-1", NOW);
 
-        Enrollment added = registration.addEnrollment("alt-3", EnrollmentType.ALTERNATE);
+        Enrollment added = registration.addEnrollment("alt-3", EnrollmentType.ALTERNATE, NOW);
 
         assertThat(added.getPriority()).isEqualTo(3);
     }
@@ -71,17 +73,17 @@ class RegistrationTest {
     void confirmRequiresExactlyFourFirstChoices() {
         addPrimaries(3);
 
-        assertThatThrownBy(() -> registration.confirm(LocalDateTime.now()))
+        assertThatThrownBy(() -> registration.confirm(NOW))
                 .isInstanceOf(BusinessRuleException.class);
 
-        registration.addEnrollment("primary-4", EnrollmentType.PRIMARY);
-        registration.confirm(LocalDateTime.now());
+        registration.addEnrollment("primary-4", EnrollmentType.PRIMARY, NOW);
+        registration.confirm(NOW);
         assertThat(registration.getConfirmedAt()).isNotNull();
     }
 
     private void addPrimaries(int count) {
         for (int i = 1; i <= count; i++) {
-            registration.addEnrollment("primary-" + i, EnrollmentType.PRIMARY);
+            registration.addEnrollment("primary-" + i, EnrollmentType.PRIMARY, NOW);
         }
     }
 }

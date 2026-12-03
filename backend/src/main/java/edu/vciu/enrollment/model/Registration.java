@@ -34,7 +34,7 @@ public class Registration {
         this.semesterId = semesterId;
     }
 
-    public Enrollment addEnrollment(String offeringId, EnrollmentType type) {
+    public Enrollment addEnrollment(String offeringId, EnrollmentType type, LocalDateTime now) {
         if (hasActiveEnrollment(offeringId)) {
             throw new BusinessRuleException("You already selected this course.");
         }
@@ -45,7 +45,7 @@ public class Registration {
                     ? "You already have 4 first-choice courses. Remove one or add this course as an alternate."
                     : "You already have 2 alternates. Remove one to add another.");
         }
-        Enrollment enrollment = new Enrollment(offeringId, type, nextPriority(type));
+        Enrollment enrollment = new Enrollment(offeringId, type, nextPriority(type), now);
         enrollments.add(enrollment);
         return enrollment;
     }
@@ -59,12 +59,12 @@ public class Registration {
                 .orElse(0) + 1;
     }
 
-    public Enrollment cancelEnrollment(String offeringId) {
+    public Enrollment cancelEnrollment(String offeringId, LocalDateTime now) {
         Enrollment enrollment = enrollments.stream()
                 .filter(e -> e.isActive() && e.getOfferingId().equals(offeringId))
                 .findFirst()
                 .orElseThrow(() -> new BusinessRuleException("You are not enrolled in this course."));
-        enrollment.cancel(LocalDateTime.now());
+        enrollment.cancel(now);
         return enrollment;
     }
 

@@ -31,6 +31,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 class SemesterServiceTest {
 
+    private static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 30, 10, 0);
+
     private final SemesterRepository semesterRepository = mock(SemesterRepository.class);
     private final CourseOfferingRepository courseOfferingRepository = mock(CourseOfferingRepository.class);
     private final RegistrationRepository registrationRepository = mock(RegistrationRepository.class);
@@ -68,10 +70,10 @@ class SemesterServiceTest {
     @Test
     void theNextAlternateWithASeatReplacesACancelledFirstChoice() {
         Registration ana = new Registration("ana", "spring");
-        ana.addEnrollment("eng101", EnrollmentType.PRIMARY);
-        ana.addEnrollment("fre150", EnrollmentType.PRIMARY);
-        ana.addEnrollment("lin101", EnrollmentType.ALTERNATE);
-        ana.addEnrollment("int230", EnrollmentType.ALTERNATE);
+        ana.addEnrollment("eng101", EnrollmentType.PRIMARY, NOW);
+        ana.addEnrollment("fre150", EnrollmentType.PRIMARY, NOW);
+        ana.addEnrollment("lin101", EnrollmentType.ALTERNATE, NOW);
+        ana.addEnrollment("int230", EnrollmentType.ALTERNATE, NOW);
         when(registrationRepository.findBySemesterId("spring")).thenReturn(List.of(ana));
 
         service.closeRegistration("spring");
@@ -88,8 +90,8 @@ class SemesterServiceTest {
     @Test
     void alternatesThatAreNotNeededAreDiscarded() {
         Registration marcus = new Registration("marcus", "spring");
-        marcus.addEnrollment("eng101", EnrollmentType.PRIMARY);
-        marcus.addEnrollment("int230", EnrollmentType.ALTERNATE);
+        marcus.addEnrollment("eng101", EnrollmentType.PRIMARY, NOW);
+        marcus.addEnrollment("int230", EnrollmentType.ALTERNATE, NOW);
         when(registrationRepository.findBySemesterId("spring")).thenReturn(List.of(marcus));
 
         service.closeRegistration("spring");

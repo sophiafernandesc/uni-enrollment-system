@@ -20,12 +20,13 @@ public class BillingNotification {
     protected BillingNotification() {
     }
 
-    public BillingNotification(String studentId, String semesterId, List<String> offeringIds, int totalCredits) {
+    public BillingNotification(String studentId, String semesterId, List<String> offeringIds, int totalCredits,
+                               LocalDateTime createdAt) {
         this.studentId = studentId;
         this.semesterId = semesterId;
         this.offeringIds = List.copyOf(offeringIds);
         this.totalCredits = totalCredits;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = createdAt;
     }
 
     public String getId() {

@@ -16,12 +16,12 @@ public class Enrollment {
     protected Enrollment() {
     }
 
-    public Enrollment(String offeringId, EnrollmentType type, int priority) {
+    public Enrollment(String offeringId, EnrollmentType type, int priority, LocalDateTime enrolledAt) {
         this.offeringId = offeringId;
         this.type = type;
         this.priority = priority;
         this.status = EnrollmentStatus.ACTIVE;
-        this.enrolledAt = LocalDateTime.now();
+        this.enrolledAt = enrolledAt;
     }
 
     public boolean isActive() {

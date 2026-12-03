@@ -50,16 +50,17 @@ public class RegistrationService {
         if (registrationRepository.findByStudentIdAndSemesterId(studentId, semester.getId()).isPresent()) {
             throw alreadyRegistered(semester);
         }
+        LocalDateTime now = now();
         Registration registration = new Registration(studentId, semester.getId());
         for (String offeringId : request.primaryOfferingIds()) {
             courseOfferingService.findInSemester(offeringId, semester.getId());
-            registration.addEnrollment(offeringId, EnrollmentType.PRIMARY);
+            registration.addEnrollment(offeringId, EnrollmentType.PRIMARY, now);
         }
         for (String offeringId : request.alternateOfferingIds()) {
             requireVacancy(courseOfferingService.findInSemester(offeringId, semester.getId()));
-            registration.addEnrollment(offeringId, EnrollmentType.ALTERNATE);
+            registration.addEnrollment(offeringId, EnrollmentType.ALTERNATE, now);
         }
-        registration.confirm(now());
+        registration.confirm(now);
 
         List<String> reserved = new ArrayList<>();
         try {
@@ -85,7 +86,7 @@ public class RegistrationService {
         Registration registration = registrationRepository.findByStudentIdAndSemesterId(studentId, semester.getId())
                 .orElseThrow(() -> new BusinessRuleException("Confirm your registration before adding more courses."));
         CourseOffering offering = courseOfferingService.findInSemester(offeringId, semester.getId());
-        registration.addEnrollment(offeringId, type);
+        registration.addEnrollment(offeringId, type, now());
 
         if (type == EnrollmentType.ALTERNATE) {
             requireVacancy(offering);
@@ -107,7 +108,7 @@ public class RegistrationService {
         Semester semester = openSemester();
         Registration registration = registrationRepository.findByStudentIdAndSemesterId(studentId, semester.getId())
                 .orElseThrow(() -> new NotFoundException("You have no registration for " + semester.getName() + "."));
-        Enrollment cancelled = registration.cancelEnrollment(offeringId);
+        Enrollment cancelled = registration.cancelEnrollment(offeringId, now());
         Registration saved = registrationRepository.save(registration);
         if (cancelled.getType() == EnrollmentType.PRIMARY) {
             courseOfferingService.releaseSeat(offeringId);
@@ -152,7 +153,7 @@ public class RegistrationService {
     private void notifyBilling(Registration registration) {
         List<String> offeringIds = registration.activeOfferingIds(EnrollmentType.PRIMARY);
         billingNotifier.notifyRegistration(new BillingNotification(registration.getStudentId(),
-                registration.getSemesterId(), offeringIds, courseOfferingService.totalCredits(offeringIds)));
+                registration.getSemesterId(), offeringIds, courseOfferingService.totalCredits(offeringIds), now()));
     }
 
     private BusinessRuleException alreadyRegistered(Semester semester) {

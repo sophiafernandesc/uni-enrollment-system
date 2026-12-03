@@ -5,6 +5,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -23,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
@@ -30,7 +32,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 /** Login and role-based access through the real security filter chain, without MongoDB. */
-@SpringBootTest(properties = {"spring.data.mongodb.auto-index-creation=false", "app.seed.enabled=false"})
+@SpringBootTest
+@ActiveProfiles("test")
 class SecurityIntegrationTest {
 
     @Autowired
@@ -91,7 +94,10 @@ class SecurityIntegrationTest {
 
     @Test
     void portalRequiresAToken() throws Exception {
-        mvc.perform(get("/api/student/offerings")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/student/offerings"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().exists("WWW-Authenticate"))
+                .andExpect(jsonPath("$.detail").value("Sign in to continue."));
     }
 
     @Test
@@ -104,7 +110,9 @@ class SecurityIntegrationTest {
     void studentTokenCannotOpenOtherAreas() throws Exception {
         String token = tokenFor("ana.ribeiro");
         mvc.perform(get("/api/professor/offerings").header("Authorization", "Bearer " + token))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.detail").value("You do not have access to this page."));
         mvc.perform(get("/api/secretary/semesters").header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
     }
@@ -113,7 +121,8 @@ class SecurityIntegrationTest {
     void tamperedTokenIsUnauthorized() throws Exception {
         String token = tokenFor("ana.ribeiro");
         mvc.perform(get("/api/student/offerings").header("Authorization", "Bearer " + token + "x"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.title").value("Unauthorized"));
     }
 
     private String tokenFor(String username) throws Exception {
