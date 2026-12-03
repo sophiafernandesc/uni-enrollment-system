@@ -1,0 +1,5 @@
+# Never ship local secrets or build output in the image.
+.env
+target/
+*.iml
+.idea/

@@ -555,6 +555,27 @@ npm run dev
 
 Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`).
 
+### ☁️ Deploy no Render (opcional)
+
+O enunciado não exige hospedagem; o projeto vem pronto para o [Render](https://render.com) caso se queira um endereço público. O `render.yaml` na raiz cria os dois serviços:
+
+| Serviço | Tipo | O que faz |
+| :--- | :--- | :--- |
+| `vciu-palmnet-api` | Web Service (Docker, `backend/Dockerfile`) | API Spring Boot com Java 25. Verifica a saúde em `/api/public/registration-period`. |
+| `vciu-palmnet` | Static Site | Front-end gerado por `npm run build`, com todas as rotas reescritas para `index.html`. |
+
+1. No MongoDB Atlas, deixe o **Network Access** liberado para o Render (`0.0.0.0/0`).
+2. No Render: **New → Blueprint** → escolha este repositório.
+3. Preencha os valores pedidos:
+   * `MONGODB_URI`: a string de conexão do Atlas.
+   * `VITE_API_URL`: `https://<endereço-da-api>.onrender.com/api`.
+   * `CORS_ALLOWED_ORIGINS`: `https://<endereço-do-portal>.onrender.com`.
+
+   O `JWT_SECRET` é gerado pelo próprio Render. Se os endereços só forem conhecidos depois da criação, ajuste as duas últimas variáveis e faça um novo deploy dos serviços (o front lê `VITE_API_URL` na hora do build).
+4. Com o banco vazio, a API cria os dados de exemplo na primeira inicialização (`SEED_DATA=true`).
+
+No plano gratuito, a API "dorme" após 15 minutos sem uso e a primeira requisição leva cerca de um minuto.
+
 ---
 
 ## 📂 Estrutura de Pastas
@@ -563,18 +584,20 @@ Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`
 .
 ├── README.md                    # 📘 Documentação principal do projeto.
 ├── .gitignore                   # 🧹 Arquivos e pastas não versionados.
+├── render.yaml                  # ☁️ Deploy opcional no Render (API + portal).
 ├── /docs
 │   ├── /uml                     # 📐 Modelos UML, uma pasta por versão (.puml + .svg).
 │   │   ├── /v1                  # Entregas 1 e 2: casos de uso, classes, arquitetura.
 │   │   ├── /v2                  # Entrega 3: classes e arquitetura com autenticação.
 │   │   ├── /v3                  # Entrega 4: classes e arquitetura do protótipo.
-│   │   └── /v4                  # Ajustes após o protótipo (edição e exclusão segura de cadastros).
+│   │   └── /v4                  # Ajustes após o protótipo (cadastros, currículo, calendário).
 │   ├── /screenshots             # 🎥 Capturas de tela do portal.
 │   └── /design                  # 🎨 Identidade visual da VCIU.
 │       ├── /logo                # Escudo em SVG.
 │       └── /references          # Referências visuais aprovadas.
 ├── /backend                     # ☕ API Spring Boot.
 │   ├── pom.xml                  # 🛠️ Build e dependências (Maven).
+│   ├── Dockerfile               # 🐳 Imagem da API (usada no deploy).
 │   ├── .env.example             # 🔑 Modelo das variáveis (copiar para .env, que não é versionado).
 │   ├── /src/main/java/edu/vciu/enrollment
 │   │   ├── /controller          # 🎮 Endpoints REST.
@@ -587,7 +610,8 @@ Para gerar a versão de produção: `npm run build` (arquivos em `frontend/dist`
 │   │   ├── /config              # 🌴 Dados de exemplo e relógio.
 │   │   └── /security            # 🛡️ Login com JWT, autorização por papel e CORS.
 │   ├── /src/main/resources      # ⚙️ application.properties.
-│   └── /src/test/java           # 🧪 Testes.
+│   ├── /src/test/java           # 🧪 Testes.
+│   └── /src/test/resources      # 🧪 Perfil `test` (MongoDB local, nunca o Atlas).
 └── /frontend                    # ⚛️ Aplicação React + Vite.
     ├── index.html               # 📄 Página base (fontes e favicon).
     ├── vite.config.js           # ⚙️ Proxy de /api para o back-end.
