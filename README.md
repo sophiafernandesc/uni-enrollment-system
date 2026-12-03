@@ -153,13 +153,13 @@ Fonte em PlantUML: [`docs/uml/v1/casos-de-uso.puml`](docs/uml/v1/casos-de-uso.pu
 > **para** acessar somente as funções do meu perfil.
 
 Critérios de aceitação:
-- [ ] O login é validado com usuário e senha.
-- [ ] Senhas são armazenadas com hash, nunca em texto puro.
-- [ ] Credenciais inválidas exibem uma mensagem genérica, sem revelar se o usuário existe.
-- [ ] Após o login, o usuário é levado ao portal do seu perfil.
-- [ ] O usuário pode mostrar a senha digitada antes de enviar.
-- [ ] Com "Remember me", a sessão continua após fechar o navegador e o usuário é preenchido no próximo acesso; sem a opção, a sessão termina ao fechar a aba. A senha nunca é guardada no navegador.
-- [ ] Um usuário não acessa funções de outro perfil, nem chamando a API diretamente.
+- [x] O login é validado com usuário e senha.
+- [x] Senhas são armazenadas com hash, nunca em texto puro.
+- [x] Credenciais inválidas exibem uma mensagem genérica, sem revelar se o usuário existe.
+- [x] Após o login, o usuário é levado ao portal do seu perfil.
+- [x] O usuário pode mostrar a senha digitada antes de enviar.
+- [x] Com "Remember me", a sessão continua após fechar o navegador e o usuário é preenchido no próximo acesso; sem a opção, a sessão termina ao fechar a aba. A senha nunca é guardada no navegador.
+- [x] Um usuário não acessa funções de outro perfil, nem chamando a API diretamente.
 
 #### 🎓 Aluno
 
@@ -169,10 +169,10 @@ Critérios de aceitação:
 > **para** decidir em quais vou me matricular.
 
 Critérios de aceitação:
-- [ ] Cada disciplina mostra código, nome, créditos, professor e horário.
-- [ ] Cada disciplina mostra vagas ocupadas de 60.
-- [ ] Disciplinas lotadas aparecem como encerradas.
-- [ ] Disciplinas com menos de 3 inscritos aparecem como em risco de cancelamento.
+- [x] Cada disciplina mostra código, nome, créditos, professor e horário.
+- [x] Cada disciplina mostra vagas ocupadas de 60.
+- [x] Disciplinas lotadas aparecem como encerradas.
+- [x] Disciplinas com menos de 3 inscritos aparecem como em risco de cancelamento.
 
 **US03 - Matricular-se em disciplinas**
 > **Como** aluno,
@@ -180,12 +180,12 @@ Critérios de aceitação:
 > **para** garantir minha grade do semestre mesmo que alguma disciplina não seja oferecida.
 
 Critérios de aceitação:
-- [ ] Só é possível matricular-se dentro do período de matrículas.
-- [ ] O aluno escolhe exatamente 4 disciplinas de 1ª opção e no máximo 2 alternativas.
-- [ ] A mesma disciplina não pode ser escolhida duas vezes.
-- [ ] Uma disciplina com 60 alunos não aceita novas matrículas, mesmo com pedidos simultâneos.
-- [ ] Ao confirmar, o sistema de cobranças é notificado.
-- [ ] O aluno recebe confirmação com o resumo das disciplinas e dos créditos.
+- [x] Só é possível matricular-se dentro do período de matrículas.
+- [x] O aluno escolhe exatamente 4 disciplinas de 1ª opção e no máximo 2 alternativas.
+- [x] A mesma disciplina não pode ser escolhida duas vezes.
+- [x] Uma disciplina com 60 alunos não aceita novas matrículas, mesmo com pedidos simultâneos.
+- [x] Ao confirmar, o sistema de cobranças é notificado.
+- [x] O aluno recebe confirmação com o resumo das disciplinas e dos créditos.
 
 **US04 - Cancelar matrícula**
 > **Como** aluno,
@@ -193,9 +193,9 @@ Critérios de aceitação:
 > **para** ajustar minha grade enquanto o período estiver aberto.
 
 Critérios de aceitação:
-- [ ] Só é possível cancelar dentro do período de matrículas.
-- [ ] O cancelamento libera a vaga na disciplina.
-- [ ] Fora do período, o cancelamento é bloqueado também na API.
+- [x] Só é possível cancelar dentro do período de matrículas.
+- [x] O cancelamento libera a vaga na disciplina.
+- [x] Fora do período, o cancelamento é bloqueado também na API.
 
 **US05 - Consultar minhas matrículas**
 > **Como** aluno,
@@ -203,9 +203,9 @@ Critérios de aceitação:
 > **para** saber quais disciplinas vou cursar.
 
 Critérios de aceitação:
-- [ ] Mostra 1ª opção e alternativas separadamente.
-- [ ] Mostra a situação de cada matrícula (ativa, alternativa, cancelada pelo aluno, cancelada por falta de alunos).
-- [ ] Mostra o total de créditos do semestre.
+- [x] Mostra 1ª opção e alternativas separadamente.
+- [x] Mostra a situação de cada matrícula (ativa, alternativa, cancelada pelo aluno, cancelada por falta de alunos).
+- [x] Mostra o total de créditos do semestre.
 
 #### 👩‍🏫 Professor
 
@@ -215,9 +215,9 @@ Critérios de aceitação:
 > **para** me preparar para as turmas do semestre.
 
 Critérios de aceitação:
-- [ ] O professor vê apenas as disciplinas que leciona.
-- [ ] Para cada disciplina, vê a lista de alunos e o total de matriculados.
-- [ ] O professor não acessa disciplinas de outros professores nem funções da secretaria.
+- [x] O professor vê apenas as disciplinas que leciona.
+- [x] Para cada disciplina, vê a lista de alunos e o total de matriculados.
+- [x] O professor não acessa disciplinas de outros professores nem funções da secretaria.
 
 #### 🗂️ Secretaria
 
@@ -227,9 +227,9 @@ Critérios de aceitação:
 > **para** que os alunos possam se matricular.
 
 Critérios de aceitação:
-- [ ] A secretaria seleciona as disciplinas oferecidas no semestre.
-- [ ] Cada disciplina oferecida tem um professor responsável.
-- [ ] O currículo fica disponível para os alunos quando o período de matrículas abre.
+- [x] A secretaria seleciona as disciplinas oferecidas no semestre.
+- [x] Cada disciplina oferecida tem um professor responsável.
+- [x] O currículo fica disponível para os alunos quando o período de matrículas abre.
 
 **US08 - Manter cursos**
 > **Como** secretaria,
@@ -237,7 +237,7 @@ Critérios de aceitação:
 > **para** manter o catálogo acadêmico atualizado.
 
 Critérios de aceitação:
-- [ ] Um curso tem nome, número de créditos e as disciplinas que o compõem.
+- [x] Um curso tem nome, número de créditos e as disciplinas que o compõem.
 
 **US09 - Manter disciplinas**
 > **Como** secretaria,
@@ -245,8 +245,8 @@ Critérios de aceitação:
 > **para** montar os cursos e os currículos.
 
 Critérios de aceitação:
-- [ ] Uma disciplina tem código, nome e créditos.
-- [ ] Uma disciplina pode fazer parte de um ou mais cursos.
+- [x] Uma disciplina tem código, nome e créditos.
+- [x] Uma disciplina pode fazer parte de um ou mais cursos.
 
 **US10 - Manter professores**
 > **Como** secretaria,
@@ -254,7 +254,7 @@ Critérios de aceitação:
 > **para** atribuí-los às disciplinas do semestre.
 
 Critérios de aceitação:
-- [ ] Todo professor cadastrado recebe usuário e senha de acesso.
+- [x] Todo professor cadastrado recebe usuário e senha de acesso.
 
 **US11 - Manter alunos**
 > **Como** secretaria,
@@ -262,8 +262,8 @@ Critérios de aceitação:
 > **para** que eles possam se matricular.
 
 Critérios de aceitação:
-- [ ] Todo aluno cadastrado recebe usuário e senha de acesso.
-- [ ] Todo aluno está vinculado a um curso.
+- [x] Todo aluno cadastrado recebe usuário e senha de acesso.
+- [x] Todo aluno está vinculado a um curso.
 
 **US12 - Definir período de matrículas**
 > **Como** secretaria,
@@ -271,8 +271,8 @@ Critérios de aceitação:
 > **para** controlar quando os alunos podem se matricular e cancelar.
 
 Critérios de aceitação:
-- [ ] O período tem data de início e de fim, com início anterior ao fim.
-- [ ] Fora do período, matrículas e cancelamentos são bloqueados.
+- [x] O período tem data de início e de fim, com início anterior ao fim.
+- [x] Fora do período, matrículas e cancelamentos são bloqueados.
 
 **US13 - Encerrar período de matrículas**
 > **Como** secretaria,
@@ -280,10 +280,10 @@ Critérios de aceitação:
 > **para** confirmar quais disciplinas vão ocorrer no semestre seguinte.
 
 Critérios de aceitação:
-- [ ] Disciplinas com 3 ou mais alunos ficam ativas.
-- [ ] Disciplinas com menos de 3 alunos são canceladas.
-- [ ] Quando uma 1ª opção é cancelada, uma alternativa do aluno assume o lugar, na ordem escolhida (ver [Premissas](#-premissas-e-decisões)).
-- [ ] Após o encerramento, não é possível matricular-se nem cancelar.
+- [x] Disciplinas com 3 ou mais alunos ficam ativas.
+- [x] Disciplinas com menos de 3 alunos são canceladas.
+- [x] Quando uma 1ª opção é cancelada, uma alternativa do aluno assume o lugar, na ordem escolhida (ver [Premissas](#-premissas-e-decisões)).
+- [x] Após o encerramento, não é possível matricular-se nem cancelar.
 
 #### 💵 Sistema de Cobranças
 
@@ -293,8 +293,8 @@ Critérios de aceitação:
 > **para** cobrar o aluno pelas disciplinas daquele semestre.
 
 Critérios de aceitação:
-- [ ] A notificação é enviada na confirmação da matrícula e a cada mudança nas disciplinas de 1ª opção.
-- [ ] A notificação informa o aluno, o semestre, a lista atual de disciplinas de 1ª opção e o total de créditos.
+- [x] A notificação é enviada na confirmação da matrícula e a cada mudança nas disciplinas de 1ª opção.
+- [x] A notificação informa o aluno, o semestre, a lista atual de disciplinas de 1ª opção e o total de créditos.
 
 ---
 
@@ -398,7 +398,7 @@ Aplicação **cliente-servidor**: um front-end React (SPA) consome uma API REST 
 - **Usuários em uma coleção.** Alunos, professores e secretaria herdam de `User` e ficam na coleção `users`, com o papel gravado em cada documento.
 - **Exclusão segura.** A secretaria não exclui o que ainda é usado: professor com disciplina no currículo, aluno com matrícula (a vaga ficaria ocupada), curso com alunos ou disciplina ofertada em um semestre. A disciplina excluída sai também dos cursos que a listavam. Contas da secretaria não são excluídas pela API.
 
-Todas as regras do enunciado estão implementadas e cobertas por testes. A hora atual vem de um `Clock` injetado, para os testes poderem simular "dentro" e "fora" do período de matrículas.
+Todas as regras do enunciado estão implementadas e cobertas por testes. A hora atual vem de um `Clock` injetado, para os testes poderem simular "dentro" e "fora" do período de matrículas. As datas gravadas (inscrição, cancelamento, confirmação e notificação de cobrança) usam o mesmo relógio.
 
 ### Diagrama de Classes
 
@@ -448,7 +448,7 @@ A API não guarda sessão (stateless). Os controllers obtêm o id do usuário pe
 | `PUT` | `/api/secretary/semesters/{semesterId}/registration-period` | Secretaria | UC12 |
 | `POST` | `/api/secretary/semesters/{semesterId}/close-registration` | Secretaria | UC13 |
 
-Erros seguem o formato RFC 9457 (`application/problem+json`), com a mensagem em `detail`: `400` dados inválidos, `401` sem login, `403` perfil errado, `404` registro inexistente e `422` regra de negócio (ex.: *"ENG 101 English Composition I is full. Choose another course or add it as an alternate."*).
+Erros seguem o formato RFC 9457 (`application/problem+json`), com a mensagem em `detail`, inclusive os `401` e `403` do filtro de segurança: `400` dados inválidos, `401` sem login, `403` perfil errado, `404` registro inexistente e `422` regra de negócio (ex.: *"ENG 101 English Composition I is full. Choose another course or add it as an alternate."*).
 
 ### Histórico dos modelos
 
@@ -457,7 +457,7 @@ Erros seguem o formato RFC 9457 (`application/problem+json`), com a mensagem em 
 | v1 | 1 e 2 | [Casos de uso](docs/uml/v1/casos-de-uso.svg) · [Classes](docs/uml/v1/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v1/arquitetura.svg) | Modelo de análise e projeto estrutural. |
 | v2 | 3 | [Classes](docs/uml/v2/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v2/arquitetura.svg) | Login com JWT: `TokenService`, `InvalidCredentialsException`, `GlobalExceptionHandler`, `DataSeeder` e beans de JWT e CORS no `SecurityConfig`. Casos de uso sem alteração. |
 | v3 | 4 | [Classes](docs/uml/v3/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v3/arquitetura.svg) | Serviços implementados. Novos: `NotFoundException`, `CourseOffering.takeSeat()`, `Registration.activeOfferingIds()`, `ClockConfig`, DTOs de cadastro (`CourseRequest`, `ProgramRequest`, `PersonRequest`, `OfferingRequest`) e `OfferingView`. Rotas de listagem da secretaria. Front-end React no diagrama de arquitetura. Revisão de alinhamento com o código: consultas dos repositórios, campos dos DTOs, dependências de `PasswordEncoder`, `Clock` e `findAndModify`, `RequireRole`/`PortalLayout` e "Remember me" no front-end, índices `{unique}` e `Semester` lançando `BusinessRuleException`. Casos de uso sem alteração. |
-| v4 | 4 (ajustes) | [Classes](docs/uml/v4/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v4/arquitetura.svg) | Edição de cadastros: `updateProgram`, `updateCourse` e `updatePerson` no `SecretaryController` e no `AcademicRecordsService`, novo DTO `PersonUpdateRequest` (senha opcional). Exclusão segura na secretaria: novas consultas `existsByProfessorId`, `existsByCourseId` (`CourseOfferingRepository`), `existsByStudentId` (`RegistrationRepository`), `existsByProgramId` (`UserRepository`) e `findByCourseIds` (`ProgramRepository`); `AcademicRecordsService` passa a depender de `CourseOfferingRepository` e `RegistrationRepository`. Notas em `Registration`: prioridade das alternativas e alternativa como reserva (leitura final do "4 + 2"). Página pública `CalendarPage` (calendário acadêmico) no front-end, com o período de matrículas vindo do novo `PublicController` (`GET /api/public/registration-period`, sem login) e do DTO `RegistrationPeriodView`. Classes de domínio e casos de uso sem alteração. |
+| v4 | 4 (ajustes) | [Classes](docs/uml/v4/diagrama-de-classes.svg) · [Arquitetura](docs/uml/v4/arquitetura.svg) | Edição de cadastros: `updateProgram`, `updateCourse` e `updatePerson` no `SecretaryController` e no `AcademicRecordsService`, novo DTO `PersonUpdateRequest` (senha opcional). Exclusão segura na secretaria: novas consultas `existsByProfessorId`, `existsByCourseId` (`CourseOfferingRepository`), `existsByStudentId` (`RegistrationRepository`), `existsByProgramId` (`UserRepository`) e `findByCourseIds` (`ProgramRepository`); `AcademicRecordsService` passa a depender de `CourseOfferingRepository` e `RegistrationRepository`. Notas em `Registration`: prioridade das alternativas e alternativa como reserva (leitura final do "4 + 2"). Página pública `CalendarPage` (calendário acadêmico) no front-end, com o período de matrículas vindo do novo `PublicController` (`GET /api/public/registration-period`, sem login) e do DTO `RegistrationPeriodView`. `Registration.addEnrollment` e `cancelEnrollment` recebem a hora (`now`) do `Clock`. Casos de uso sem alteração. |
 
 ---
 
@@ -680,8 +680,8 @@ Na home ficam o cartão-postal "Greetings from Vice City", com o letreiro neon, 
 | <img src="docs/screenshots/student.jpg" alt="Matrícula do aluno" width="420px"> | <img src="docs/screenshots/student-mobile.jpg" alt="Matrícula no celular" width="200px"> |
 | **Secretaria: semestre, currículo e encerramento** | **Secretaria: cadastros** |
 | <img src="docs/screenshots/secretary.jpg" alt="Tela de semestres da secretaria" width="420px"> | <img src="docs/screenshots/records.jpg" alt="Cadastros da secretaria" width="420px"> |
-| **Professor: disciplinas e lista de alunos** | |
-| <img src="docs/screenshots/professor.jpg" alt="Tela do professor" width="420px"> | |
+| **Professor: disciplinas e lista de alunos** | **Site público: calendário acadêmico** |
+| <img src="docs/screenshots/professor.jpg" alt="Tela do professor" width="420px"> | <img src="docs/screenshots/calendar.jpg" alt="Calendário acadêmico com o período de matrículas do PalmNet" width="420px"> |
 
 ---
 
@@ -693,15 +693,15 @@ Na home ficam o cartão-postal "Greetings from Vice City", com o letreiro neon, 
 cd backend
 ./mvnw test
 ```
-*Ferramentas: JUnit 5, AssertJ e Spring Boot Test.*
+*Ferramentas: JUnit 5, AssertJ e Spring Boot Test.* Os testes não usam o MongoDB Atlas nem precisam de internet: os de integração rodam com o perfil `test` (`src/test/resources/application-test.properties`) e simulam os repositórios.
 
-Os testes automatizados (49) cobrem:
+Os testes automatizados (50) cobrem:
 - **Domínio:** limites de 4 + 2, disciplina repetida, prioridade de uma nova alternativa após cancelamento, cancelamento liberando a vaga, confirmação com exatamente 4 primeiras opções, mínimo de 3 e máximo de 60 alunos e o período de matrículas.
-- **Matrícula (`RegistrationService`):** reserva das 4 vagas e uma notificação à cobrança; disciplina lotada devolvendo as vagas já reservadas; matrícula e cancelamento fora do período; segunda matrícula no mesmo semestre; cancelamento liberando vaga e atualizando a cobrança.
+- **Matrícula (`RegistrationService`):** reserva das 4 vagas e uma notificação à cobrança; disciplina lotada devolvendo as vagas já reservadas; matrícula e cancelamento fora do período; segunda matrícula no mesmo semestre; cancelamento liberando vaga e atualizando a cobrança; datas de inscrição e cancelamento vindas do `Clock`.
 - **Encerramento (`SemesterService`):** mínimo de 3 alunos, alternativa assumindo a vaga de uma 1ª opção cancelada, alternativa descartada quando não é necessária, encerramento duplicado.
 - **Cadastros (`AcademicRecordsService`):** edição de aluno mantendo a senha quando o campo fica vazio, redefinição de senha do professor, usuário ou código de disciplina já usados por outro registro, conta da secretaria não editável, curso com a lista de disciplinas substituída; exclusão recusada para aluno com matrícula, professor com disciplina no currículo, conta da secretaria, curso com alunos e disciplina ofertada; disciplina excluída sai dos cursos.
 - **Login:** senha correta, senha errada e usuário inexistente com a mesma mensagem.
-- **Segurança (filtro real do Spring Security):** token emitido no login, `401` sem token ou com token adulterado, `403` ao acessar a área de outro perfil, período de matrículas público sem token.
+- **Segurança (filtro real do Spring Security):** token emitido no login, `401` sem token ou com token adulterado e `403` ao acessar a área de outro perfil, ambos com corpo RFC 9457, período de matrículas público sem token.
 
 ### Teste ponta a ponta
 
